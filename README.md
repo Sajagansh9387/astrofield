@@ -118,7 +118,7 @@ To check by hand, open **Progress → Check for App & Data Updates**. The app al
 4. Optional repository **variables**:
    - `MIN_NATIVE_VERSION_CODE` (default `1`)
    - `CAPAWESOME_APP_ID`
-   - `KEEP_RELEASES` (for example `15`, to delete older `build-*` releases)
+   - `KEEP_RELEASES`: how many `build-*` releases to keep (default `10`). Older ones and their tags are deleted after each build. Set it to `0` to keep everything.
 5. The app's default update URLs are built from `VITE_GITHUB_REPO`, which CI sets to `owner/repo`. For local builds, set it yourself so your APK points at your own repo:
 
    ```bash

@@ -14,7 +14,7 @@
 #   vars.MIN_NATIVE_VERSION_CODE    oldest APK build allowed to take this web bundle (raise when native plugins change)
 #   vars.CAPAWESOME_APP_ID          optional — enables Capawesome Cloud background updates in the app
 #   secrets.CAPAWESOME_TOKEN        optional — lets CI upload bundles to Capawesome Cloud
-#   vars.KEEP_RELEASES              optional — e.g. 15 to delete older build-* releases automatically
+#   vars.KEEP_RELEASES              how many build-* releases to keep (default 10; 0 = never delete)
 
 name: Build APK & OTA bundle
 
@@ -36,6 +36,8 @@ env:
   VITE_GITHUB_REPO: ${{ github.repository }}
   ANDROID_VERSION_CODE: ${{ github.run_number }}
   MIN_NATIVE_VERSION_CODE: ${{ vars.MIN_NATIVE_VERSION_CODE || '1' }}
+  # Older build-* releases (and their tags) beyond this count are deleted after each publish. 0 disables.
+  KEEP_RELEASES: ${{ vars.KEEP_RELEASES || '10' }}
   CAPAWESOME_APP_ID: ${{ vars.CAPAWESOME_APP_ID }}
   # Secrets can't be used in `if:` directly, so expose only whether they are set.
   HAS_KEYSTORE_SECRET: ${{ secrets.DEBUG_KEYSTORE_BASE64 != '' }}
@@ -197,13 +199,16 @@ jobs:
             --android-min "$MIN_NATIVE_VERSION_CODE" \
             --yes
 
-      - name: Prune old releases (optional)
-        if: ${{ vars.KEEP_RELEASES != '' }}
+      # Housekeeping only: runs after the release and manifest are live, and never fails the build.
+      - name: Prune old releases
+        if: env.KEEP_RELEASES != '0'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          KEEP: ${{ vars.KEEP_RELEASES }}
+          KEEP: ${{ env.KEEP_RELEASES }}
         run: |
-          if ! [[ "$KEEP" =~ ^[0-9]+$ ]] || [ "$KEEP" -lt 2 ]; then echo "KEEP_RELEASES must be a number ≥ 2"; exit 0; fi
+          if ! [[ "$KEEP" =~ ^[0-9]+$ ]] || [ "$KEEP" -lt 2 ]; then echo "::warning::KEEP_RELEASES must be 0 (keep all) or a number ≥ 2 — got '$KEEP'; skipping"; exit 0; fi
+          echo "Keeping the newest $KEEP build-* releases"
           gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName,createdAt \
             --jq "[.[] | select(.tagName | startswith(\"build-\"))] | sort_by(.createdAt) | reverse | .[${KEEP}:] | .[].tagName" |
           while read -r tag; do
