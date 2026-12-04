@@ -1,0 +1,245 @@
+# AstroField — observing field companion
+
+AstroField is an offline-first Android app for stargazing, built with React 19, TypeScript, Vite, Tailwind CSS v4 and Capacitor 8. It:
+
+- forecasts the best nights over the next 14 days;
+- scores sky conditions from 0 to 100;
+- picks tonight's best targets for your gear, with step-by-step star-hops;
+- tracks sky events through 2050;
+- keeps an observing logbook;
+- updates its own data and app code over the internet.
+
+The astronomy is computed on the phone with `astronomy-engine`, so the app keeps working without a signal. Weather comes from Open-Meteo and is cached, so the last forecast still shows when you are offline.
+
+---
+
+## 1. Quick start
+
+Requirements:
+
+- Node 22 or newer (Node 20.19 or newer also works).
+- For the APK: JDK 21 and the Android SDK (API 36). Installing Android Studio gives you both.
+
+```bash
+npm install
+npm run dev              # http://localhost:5173 — the full app runs in a desktop/mobile browser
+```
+
+### Build the Android APK locally
+
+```bash
+npm install
+npm run build                       # type-check + production web build → dist/
+npx cap add android                 # first time only (creates android/)
+npx cap sync                        # copy dist/ + plugins into the native project
+node scripts/patch-android.mjs      # permissions + versionCode (idempotent; run after every sync)
+cd android && ./gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Shortcuts:
+
+| Script | Command | What it does |
+|---|---|---|
+| `npm run cap:add` | `cap add android && patch` | Creates the Android project and patches it in one step. |
+| `npm run cap:sync` | `cap sync android && patch` | Syncs the web build into Android and patches it. |
+| `npm run android:debug` | build → sync → `assembleDebug` | Builds the debug APK in one go. |
+| `npm run ota:pack` | `node scripts/make-ota.mjs` | Writes `ota/bundle.zip` and `ota/version.json`, and copies in the APK if one exists. |
+
+Install the APK on a phone with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`. You can also copy the file to the phone and open it there.
+
+`scripts/patch-android.mjs` adds these Android permissions and settings:
+
+- `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, for the GPS button;
+- `VIBRATE`, for the dark-adaptation timer;
+- legacy storage permissions on Android 10 and older, for saving logbook exports;
+- an optional GPS hardware feature, so phones without GPS can still install the app.
+
+It also sets `versionCode` and `versionName` from the `ANDROID_VERSION_CODE` and `ANDROID_VERSION_NAME` environment variables.
+
+---
+
+## 2. How the app updates itself
+
+The app has two layers of updates.
+
+```
+push to main ──► GitHub Actions (.github/workflows/build-and-ota.yml)
+                   ├─ npm run build          (build number baked in)
+                   ├─ cap sync + patch + ./gradlew assembleDebug
+                   ├─ scripts/make-ota.mjs   → bundle.zip (sha256) + version.json
+                   ├─ GitHub Release  build-N   [app-debug.apk, bundle.zip, version.json]
+                   └─ force-push version.json → branch `ota`
+                                                    │
+installed app ◄── polls raw.githubusercontent.com/<owner>/<repo>/ota/version.json
+```
+
+**Layer 1 — web bundle over the air** (`@capawesome/capacitor-live-update`):
+
+- **Rollback protection.** `LiveUpdate.ready()` runs on every launch. With `readyTimeout: 10000`, a new bundle that fails to start is rolled back automatically. `autoBlockRolledBackBundles` keeps a bad bundle from being installed again.
+- **Downloading updates.** When `version.json` lists a newer `buildNumber`, the app:
+  1. downloads `bundle.zip`;
+  2. checks it against the SHA-256 checksum in the manifest;
+  3. stages it with `setNextBundle`;
+  4. shows an **"Update ready — Restart"** banner.
+
+  If you skip the restart, the update applies on the next launch.
+- **Native compatibility.** The manifest field `minNativeVersionCode` stops a web bundle from reaching an APK that is too old for it. Raise the repo variable `MIN_NATIVE_VERSION_CODE` whenever you add or upgrade a native plugin.
+- **Capawesome Cloud (optional).** `autoUpdateStrategy: 'background'` also handles Capawesome Cloud updates. Set the repo variable `CAPAWESOME_APP_ID` and the secret `CAPAWESOME_TOKEN`, and CI uploads each bundle there as well. Without an app ID the plugin's background updates stay idle, and the self-hosted GitHub flow does the work.
+
+**Layer 2 — new APKs.** When `version.json` lists an APK with a higher `versionCode` than the installed one, the app shows a one-tap banner that downloads it from GitHub Releases. You can always get the newest APK from `https://github.com/<owner>/<repo>/releases/latest/download/app-debug.apk`.
+
+To check by hand, open **Progress → Check for App & Data Updates**. The app also checks on launch, when it resumes, and when the connection comes back.
+
+### Repository setup (once)
+
+1. Push this project to a **public** GitHub repository with `main` as the default branch.
+   - The app reads `raw.githubusercontent.com` and release downloads without signing in, so it cannot reach a private repo.
+   - If the repo must be private, host the files elsewhere: set `OTA_BASE_URL` for `make-ota.mjs` and change the manifest URL in **Progress → Settings**.
+2. In **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**. The workflow needs this to create releases and push the `ota` branch.
+3. **Recommended:** give every build the same debug signing key. Android only installs an update over an APK signed with the same key, and each CI runner otherwise makes its own debug key. Create a key once and store it as a secret:
+
+   ```bash
+   keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey \
+     -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+   base64 -w0 debug.keystore      # macOS: base64 -i debug.keystore
+   ```
+
+   Save the output as the repository secret `DEBUG_KEYSTORE_BASE64`. Keep the keystore out of git. Without the secret, CI keeps its debug key in the Actions cache. If that cache expires, you have to uninstall the app once before the next APK will install.
+4. Optional repository **variables**:
+   - `MIN_NATIVE_VERSION_CODE` (default `1`)
+   - `CAPAWESOME_APP_ID`
+   - `KEEP_RELEASES` (for example `15`, to delete older `build-*` releases)
+5. The app's default update URLs are built from `VITE_GITHUB_REPO`, which CI sets to `owner/repo`. For local builds, set it yourself so your APK points at your own repo:
+
+   ```bash
+   VITE_GITHUB_REPO=you/astrofield npm run build
+   ```
+
+Every push to `main` then gives you:
+
+- a GitHub Release `build-N` containing `app-debug.apk`, `bundle.zip` and `version.json`;
+- an updated `ota/version.json`;
+- the same files as a workflow artifact.
+
+The run number is the APK `versionCode` and the web `buildNumber`, so builds always count upward.
+
+Builds made locally have build number `0` unless you set `BUILD_NUMBER`. A build-0 app installs over-the-air updates only when you tap the update button yourself, so a development build is never silently replaced.
+
+---
+
+## 3. Event & deep-sky database
+
+There are two sources of events.
+
+- **Computed on the phone** (`src/services/eventDatabase.ts`), for any year from 2026 to 2050:
+  - lunar and solar eclipses, with local visibility;
+  - transits of Mercury;
+  - planetary oppositions and greatest elongations;
+  - conjunctions closer than 3°;
+  - equinoxes and solstices;
+  - full and new moons, supermoons and blue moons;
+  - meteor-shower peaks, rated for how much the Moon will interfere.
+- **Curated data** (`src/data/events.json`): comets, missions and asteroid flybys, plus 138 deep-sky objects with star-hop directions. This includes all 110 Messier objects.
+
+### Updating the curated data
+
+The app ships with `events.json` built in. It syncs a newer copy from **Progress → Remote database URL**, which defaults to `https://raw.githubusercontent.com/<owner>/<repo>/main/src/data/events.json`. To update it:
+
+1. edit `src/data/events.json`;
+2. bump `dataVersion`;
+3. push.
+
+Phones pick up the change on their next sync. Syncs happen automatically when the data is more than 6 hours old, or when you tap **Sync now**. The **Synced** indicator shows the result. A malformed file is rejected, and the app keeps the last good copy.
+
+Event entry:
+
+```json
+{
+  "id": "comet-xyz-2031",             // unique; an id that already exists replaces the built-in entry
+  "title": "Comet XYZ near perihelion",
+  "category": "comet",                 // comet | mission | deepsky | eclipse | meteor | conjunction | moon | season | other
+  "date": "2031-03-14T20:00:00Z",      // ISO 8601, UTC
+  "endDate": "2031-04-02T00:00:00Z",   // optional: visibility window
+  "dateConfidence": "approximate",     // exact | approximate
+  "description": "Up to mag 5 low in the west after dusk…",
+  "ra": 23.5, "dec": 12.0,             // optional: J2000 RA (decimal hours) and Dec (degrees), for altitude/visibility
+  "mag": 5.0,                          // optional
+  "gear": ["binoculars", "telescope"], // optional: naked | binoculars | telescope
+  "link": "https://…"                  // optional, https only
+}
+```
+
+Deep-sky entry:
+
+```json
+{ "id": "M42", "name": "Orion Nebula", "type": "Emission Nebula", "con": "Ori", "ra": 5.588, "dec": -5.39,
+  "mag": 4.0, "sizeArcmin": 85, "size": "85′×60′", "showpiece": 10, "gear": ["naked", "binoculars", "telescope"],
+  "catalog": "Messier", "alias": "optional", "hop": "From Orion's Belt drop south to the Sword…" }
+```
+
+---
+
+## 4. How things are scored
+
+**Observing Score (0–100).** The score is worked out for each 20-minute step while the Sun is more than 18° below the horizon. It uses these weights:
+
+| Factor | Weight |
+|---|---|
+| Cloud cover | 38% |
+| Moon (phase × altitude) | 22% |
+| Bortle class | 18% |
+| Transparency (visibility + humidity) | 14% |
+| Wind | 8% |
+
+- Cloud also acts as a gate: an overcast hour cannot score well, however good the other factors are.
+- The night's score is the average of its best two hours and of the whole dark period.
+- The labels are Prime (85–100), Good (65–84), Fair (40–64) and Poor (0–39).
+- The best window is the longest stretch of steps that stays within 12 points of the night's peak.
+- Dew and wind alerts come from the gap between temperature and dew point, and from wind speed.
+
+**Hot targets.** Planets, the Moon, meteor radiants and every deep-sky object are ranked for the selected night. The ranking takes into account:
+
+- the faintest stars you can see under your Bortle class;
+- how much more your gear shows than the naked eye;
+- the Moon's brightness and its distance from the target;
+- how low the target is in the sky;
+- how large the target is.
+
+Each target card gives:
+
+- its peak time, compass bearing and altitude;
+- how it looks through each kind of gear;
+- star-hop directions measured in fists (one fist ≈ 10°).
+
+---
+
+## 5. Project layout
+
+```
+src/
+  services/weatherForecastService.ts  Open-Meteo fetch + cache, Observing Score, best windows, alerts
+  services/eventDatabase.ts           algorithmic event engine 2026–2050 + remote JSON sync/validation
+  services/appUpdater.ts              LiveUpdate.ready(), OTA staging, version.json / APK checker
+  lib/astro.ts, lib/targets.ts, lib/meteors.ts, lib/time.ts   astronomy, ranking, time-zone helpers
+  state/AppContext.tsx                settings, location, weather, forecast, log, sync
+  tabs/                               Tonight · Events · Sky Map · Logbook · Progress
+  components/                         gauge, 14-night strip, hourly timeline, sky dome, banners…
+  data/events.json, stars.ts, meteorShowers.ts
+scripts/patch-android.mjs, scripts/make-ota.mjs
+.github/workflows/build-and-ota.yml
+```
+
+**Red-light mode.**
+
+- The **Red** button switches every colour to deep red (`#000` background, `#120202` cards, `#4d0a0a` borders, `#ff3333` text), so the screen won't spoil your night vision.
+- The sky map, charts and banners switch too.
+- The setting is applied before the first frame is drawn, so the app never flashes white.
+
+**Privacy.**
+
+- Location stays on the device.
+- The app makes only three kinds of request:
+  - your coordinates to Open-Meteo, for the forecast;
+  - a read of the database JSON;
+  - a read of the update manifest.

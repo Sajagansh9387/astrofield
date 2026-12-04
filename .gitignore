@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OTA packaging output (produced by scripts/make-ota.mjs, published by CI)
+ota/
+ota-manifest/
+
+# Local test builds
+.smoke/
+
+# Android: the project itself is committed (android/.gitignore excludes its build output);
+# never commit signing material
+*.keystore
+*.jks
+android/keystore.properties
+
+# Editors / OS / env
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*
+!.env.example

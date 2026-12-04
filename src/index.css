@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Theme tokens. Every colour in the UI (text, cards, charts, sky map)
+   resolves through these variables, so the red-light theme can turn the
+   whole app night-vision safe with a single class on <html>.
+   ------------------------------------------------------------------ */
+:root {
+  --c-bg: #05070d;
+  --c-surface: #0c121f;
+  --c-surface-2: #131b2d;
+  --c-border: #22304a;
+  --c-text: #e8eef8;
+  --c-muted: #8b9ab3;
+  --c-faint: #56647e;
+  --c-accent: #8fb3ff;
+  --c-accent-ink: #05070d;
+  --c-prime: #34d399;
+  --c-good: #38bdf8;
+  --c-fair: #fbbf24;
+  --c-poor: #f87171;
+  --c-warn: #fbbf24;
+  --c-danger: #f87171;
+  --c-sky-1: #0b1426;
+  --c-sky-2: #05070d;
+  --c-grid: #22304a;
+  --c-star: #dfe7f5;
+  --c-moon: #f4f1e6;
+  --c-planet: #f5d6a0;
+  --c-dso: #8fb3ff;
+  --c-meteor: #c4b5fd;
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  color-scheme: dark;
+}
+
+/* Red-Light Night Mode: pure OLED black, deep crimson cards, dark red borders, #ff3333 text. */
+.theme-redlight {
+  --c-bg: #000000;
+  --c-surface: #120202;
+  --c-surface-2: #1a0303;
+  --c-border: #4d0a0a;
+  --c-text: #ff3333;
+  --c-muted: #c02626;
+  --c-faint: #7a1414;
+  --c-accent: #ff3333;
+  --c-accent-ink: #000000;
+  --c-prime: #ff3333;
+  --c-good: #e02b2b;
+  --c-fair: #b32222;
+  --c-poor: #861919;
+  --c-warn: #ff3333;
+  --c-danger: #ff3333;
+  --c-sky-1: #0a0000;
+  --c-sky-2: #000000;
+  --c-grid: #4d0a0a;
+  --c-star: #ff3333;
+  --c-moon: #ff4d4d;
+  --c-planet: #ff3333;
+  --c-dso: #d92b2b;
+  --c-meteor: #ff3333;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-border);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-prime: var(--c-prime);
+  --color-good: var(--c-good);
+  --color-fair: var(--c-fair);
+  --color-poor: var(--c-poor);
+  --color-warn: var(--c-warn);
+  --color-danger: var(--c-danger);
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@custom-variant redlight (&:where(.theme-redlight, .theme-redlight *));
+
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--c-bg);
+  color: var(--c-text);
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 1;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+  font: inherit;
+  color: var(--c-text);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: 0.75rem;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--c-faint);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+}
+
+input[type='range'] {
+  accent-color: var(--c-accent);
+  background: transparent;
+  border: 0;
+}
+
+/* Theme-aware checkbox (native ones render grey/white, which breaks red-light mode) */
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 2px solid var(--c-border);
+  border-radius: 0.4rem;
+  background: var(--c-surface-2);
+  cursor: pointer;
+}
+input[type='checkbox']::after {
+  content: '';
+  width: 0.55em;
+  height: 0.3em;
+  border-left: 2.5px solid var(--c-accent-ink);
+  border-bottom: 2.5px solid var(--c-accent-ink);
+  transform: translateY(-15%) rotate(-45deg);
+  opacity: 0;
+}
+input[type='checkbox']:checked {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+input[type='checkbox']:checked::after {
+  opacity: 1;
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}

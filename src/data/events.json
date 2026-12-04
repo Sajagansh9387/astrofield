@@ -1,0 +1,2473 @@
+{
+ "schemaVersion": 1,
+ "dataVersion": "2026.12.04",
+ "updated": "2026-12-04T00:00:00Z",
+ "notes": "Bundled offline database. Edit this file on GitHub (main branch) and every installed copy of AstroField merges the changes on its next sync. RA in decimal hours (J2000), Dec in decimal degrees (J2000).",
+ "events": [
+  {
+   "id": "apophis-2029",
+   "title": "Asteroid 99942 Apophis — historic close approach",
+   "category": "deepsky",
+   "date": "2029-04-13T21:46:00Z",
+   "dateConfidence": "exact",
+   "mag": 3.1,
+   "description": "The 340-m asteroid Apophis passes about 31,600 km above Earth’s surface — closer than geostationary satellites. It will shine near magnitude 3, visible to the naked eye as a moving star, best from Europe, Africa and western Asia. Use a live finder chart on the night.",
+   "gear": [
+    "naked",
+    "binoculars"
+   ]
+  },
+  {
+   "id": "comet-2p-encke-2027",
+   "title": "Comet 2P/Encke perihelion",
+   "category": "comet",
+   "date": "2027-02-08T00:00:00Z",
+   "dateConfidence": "approximate",
+   "mag": 7.5,
+   "description": "The short-period comet Encke (3.3-year orbit, parent of the Taurid meteors) returns to perihelion. It is usually a binocular/telescope object low in evening or morning twilight around perihelion. Date is approximate — Sync Now pulls a refined ephemeris when published.",
+   "gear": [
+    "binoculars",
+    "telescope"
+   ]
+  },
+  {
+   "id": "mission-lucy-eurybates",
+   "title": "Lucy flies past Trojan asteroid Eurybates",
+   "category": "mission",
+   "date": "2027-08-12T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "NASA’s Lucy spacecraft makes its first Jupiter-Trojan flyby (Eurybates and its moon Queta). Not visible from Earth — follow the mission imagery online."
+  },
+  {
+   "id": "mission-osiris-apex",
+   "title": "OSIRIS-APEX arrives at asteroid Apophis",
+   "category": "mission",
+   "date": "2029-04-21T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "Shortly after Apophis’ close approach, NASA’s OSIRIS-APEX spacecraft begins its survey of the asteroid. Mission timeline subject to change."
+  },
+  {
+   "id": "mission-psyche",
+   "title": "Psyche arrives at metal-rich asteroid 16 Psyche",
+   "category": "mission",
+   "date": "2029-08-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "NASA’s Psyche orbiter reaches its target in the main asteroid belt. Mission timeline subject to change."
+  },
+  {
+   "id": "mission-europa-clipper",
+   "title": "Europa Clipper arrives at Jupiter",
+   "category": "mission",
+   "date": "2030-04-11T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "NASA’s Europa Clipper enters orbit around Jupiter to study the ice-covered ocean moon Europa. Jupiter itself is a great telescope target — check the planet list."
+  },
+  {
+   "id": "mission-juice",
+   "title": "ESA JUICE arrives at Jupiter",
+   "category": "mission",
+   "date": "2031-07-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "ESA’s Jupiter Icy Moons Explorer begins its tour of Ganymede, Callisto and Europa. Mission timeline subject to change."
+  },
+  {
+   "id": "mission-lucy-patroclus",
+   "title": "Lucy flies past binary Trojans Patroclus–Menoetius",
+   "category": "mission",
+   "date": "2033-03-02T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "The grand finale of NASA’s Lucy mission: a flyby of an equal-mass binary asteroid pair in Jupiter’s trailing Trojan swarm."
+  },
+  {
+   "id": "mission-dragonfly",
+   "title": "Dragonfly rotorcraft lands on Titan",
+   "category": "mission",
+   "date": "2034-07-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "NASA’s nuclear-powered rotorcraft is scheduled to reach Saturn’s moon Titan. Saturn and Titan (mag 8) are easy telescope targets — see the planet list."
+  }
+ ],
+ "deepSky": [
+  {
+   "id": "M1",
+   "name": "Crab Nebula",
+   "type": "Supernova Remnant",
+   "con": "Tau",
+   "ra": 5.575,
+   "dec": 22.017,
+   "mag": 8.4,
+   "sizeArcmin": 6,
+   "size": "6′×4′",
+   "showpiece": 6,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Find Zeta Tauri, the southern horn-tip of Taurus (east of Aldebaran). M1 sits just 1° north-west of Zeta — a faint grey oval that needs a telescope and a dark sky."
+  },
+  {
+   "id": "M2",
+   "name": "M2",
+   "type": "Globular Cluster",
+   "con": "Aqr",
+   "ra": 21.5583,
+   "dec": -0.817,
+   "mag": 6.5,
+   "sizeArcmin": 16,
+   "size": "16′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Sadalsuud (β Aquarii) move about 5° due north. In binoculars M2 looks like a fuzzy 6.5-mag star."
+  },
+  {
+   "id": "M3",
+   "name": "M3",
+   "type": "Globular Cluster",
+   "con": "CVn",
+   "ra": 13.7033,
+   "dec": 28.383,
+   "mag": 6.2,
+   "sizeArcmin": 18,
+   "size": "18′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Look roughly midway between Arcturus and Cor Caroli (slightly nearer Arcturus). Sweep with binoculars for a round glow beside a 6th-mag star."
+  },
+  {
+   "id": "M4",
+   "name": "M4",
+   "type": "Globular Cluster",
+   "con": "Sco",
+   "ra": 16.3933,
+   "dec": -26.533,
+   "mag": 5.6,
+   "sizeArcmin": 36,
+   "size": "36′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Put Antares in the field and nudge 1.3° west — M4 is a large, loose glow right beside the red supergiant."
+  },
+  {
+   "id": "M5",
+   "name": "M5",
+   "type": "Globular Cluster",
+   "con": "Ser",
+   "ra": 15.31,
+   "dec": 2.083,
+   "mag": 5.6,
+   "sizeArcmin": 23,
+   "size": "23′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Unukalhai (α Serpentis) go about 8° west-south-west; M5 lies just north-west of the 5th-mag star 5 Serpentis."
+  },
+  {
+   "id": "M6",
+   "name": "Butterfly Cluster",
+   "type": "Open Cluster",
+   "con": "Sco",
+   "ra": 17.6683,
+   "dec": -32.217,
+   "mag": 4.2,
+   "sizeArcmin": 25,
+   "size": "25′",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Above the Scorpion’s stinger: M6 is about 3.5° north-west of M7. From a dark site both show as hazy patches to the naked eye."
+  },
+  {
+   "id": "M7",
+   "name": "Ptolemy Cluster",
+   "type": "Open Cluster",
+   "con": "Sco",
+   "ra": 17.8983,
+   "dec": -34.817,
+   "mag": 3.3,
+   "sizeArcmin": 80,
+   "size": "80′",
+   "showpiece": 8,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "From Shaula (the stinger star) move about 4° north-east — a big, bright scattering of stars, superb in binoculars."
+  },
+  {
+   "id": "M8",
+   "name": "Lagoon Nebula",
+   "type": "Emission Nebula",
+   "con": "Sgr",
+   "ra": 18.0633,
+   "dec": -24.383,
+   "mag": 6,
+   "sizeArcmin": 90,
+   "size": "90′×40′",
+   "showpiece": 9,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Alnasl (γ Sgr, the tip of the Teapot’s spout) go 6° due north. M8 is a naked-eye knot in the Milky Way; the Trifid (M20) is 1.5° further north."
+  },
+  {
+   "id": "M9",
+   "name": "M9",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 17.32,
+   "dec": -18.517,
+   "mag": 7.7,
+   "sizeArcmin": 12,
+   "size": "12′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M10",
+   "name": "M10",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 16.9517,
+   "dec": -4.1,
+   "mag": 6.6,
+   "sizeArcmin": 20,
+   "size": "20′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M11",
+   "name": "Wild Duck Cluster",
+   "type": "Open Cluster",
+   "con": "Sct",
+   "ra": 18.8517,
+   "dec": -6.267,
+   "mag": 5.8,
+   "sizeArcmin": 14,
+   "size": "14′",
+   "showpiece": 8,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Start at Altair, drop about two fists south-west to λ Aquilae (the Eagle’s tail tip), then go 4° further west-south-west to the compact, fan-shaped glow of M11."
+  },
+  {
+   "id": "M12",
+   "name": "M12",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 16.7867,
+   "dec": -1.95,
+   "mag": 6.7,
+   "sizeArcmin": 16,
+   "size": "16′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M13",
+   "name": "Great Hercules Cluster",
+   "type": "Globular Cluster",
+   "con": "Her",
+   "ra": 16.695,
+   "dec": 36.467,
+   "mag": 5.8,
+   "sizeArcmin": 20,
+   "size": "20′",
+   "showpiece": 10,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Find the Keystone of Hercules (four stars between Vega and Arcturus). M13 lies on its western side, one-third of the way from Eta Herculis to Zeta Herculis."
+  },
+  {
+   "id": "M14",
+   "name": "M14",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 17.6267,
+   "dec": -3.25,
+   "mag": 7.6,
+   "sizeArcmin": 11,
+   "size": "11′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M15",
+   "name": "Great Pegasus Cluster",
+   "type": "Globular Cluster",
+   "con": "Peg",
+   "ra": 21.5,
+   "dec": 12.167,
+   "mag": 6.2,
+   "sizeArcmin": 18,
+   "size": "18′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Enif (the nose of Pegasus) hop about 4° north-west. M15 looks like a fuzzy star in binoculars."
+  },
+  {
+   "id": "M16",
+   "name": "Eagle Nebula",
+   "type": "Emission Nebula",
+   "con": "Ser",
+   "ra": 18.3133,
+   "dec": -13.783,
+   "mag": 6,
+   "sizeArcmin": 35,
+   "size": "35′×28′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Sweep north along the Milky Way from M17 about 2.5° — the Eagle’s cluster sits inside a faint nebula best seen with a UHC filter."
+  },
+  {
+   "id": "M17",
+   "name": "Omega (Swan) Nebula",
+   "type": "Emission Nebula",
+   "con": "Sgr",
+   "ra": 18.3467,
+   "dec": -16.183,
+   "mag": 6,
+   "sizeArcmin": 20,
+   "size": "20′×15′",
+   "showpiece": 8,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From M8 sweep about 8° north along the Milky Way (past the M24 star cloud). The Omega Nebula shows as a bright bar with a hook — like a ghostly “2”."
+  },
+  {
+   "id": "M18",
+   "name": "M18",
+   "type": "Open Cluster",
+   "con": "Sgr",
+   "ra": 18.3317,
+   "dec": -17.133,
+   "mag": 7.5,
+   "sizeArcmin": 9,
+   "size": "9′",
+   "showpiece": 2,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M19",
+   "name": "M19",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 17.0433,
+   "dec": -26.267,
+   "mag": 6.8,
+   "sizeArcmin": 17,
+   "size": "17′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M20",
+   "name": "Trifid Nebula",
+   "type": "Emission Nebula",
+   "con": "Sgr",
+   "ra": 18.0433,
+   "dec": -23.033,
+   "mag": 6.3,
+   "sizeArcmin": 28,
+   "size": "28′",
+   "showpiece": 7,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From M8 (Lagoon) move 1.5° north. Look for a small glow split by dark lanes — a nebula filter helps."
+  },
+  {
+   "id": "M21",
+   "name": "M21",
+   "type": "Open Cluster",
+   "con": "Sgr",
+   "ra": 18.0767,
+   "dec": -22.5,
+   "mag": 5.9,
+   "sizeArcmin": 13,
+   "size": "13′",
+   "showpiece": 4,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M22",
+   "name": "Great Sagittarius Cluster",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 18.6067,
+   "dec": -23.9,
+   "mag": 5.1,
+   "sizeArcmin": 32,
+   "size": "32′",
+   "showpiece": 9,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Just 2.5° north-east of Kaus Borealis (λ Sgr), the star at the top of the Teapot’s lid."
+  },
+  {
+   "id": "M23",
+   "name": "M23",
+   "type": "Open Cluster",
+   "con": "Sgr",
+   "ra": 17.9467,
+   "dec": -19.017,
+   "mag": 5.5,
+   "sizeArcmin": 27,
+   "size": "27′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M24",
+   "name": "Sagittarius Star Cloud",
+   "type": "Star Cloud",
+   "con": "Sgr",
+   "ra": 18.2817,
+   "dec": -18.483,
+   "mag": 4.6,
+   "sizeArcmin": 90,
+   "size": "90′",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "About 7° north of the Teapot’s lid (λ Sgr) — a bright, naked-eye patch of Milky Way packed with stars."
+  },
+  {
+   "id": "M25",
+   "name": "M25",
+   "type": "Open Cluster",
+   "con": "Sgr",
+   "ra": 18.5267,
+   "dec": -19.25,
+   "mag": 4.6,
+   "sizeArcmin": 32,
+   "size": "32′",
+   "showpiece": 5,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M26",
+   "name": "M26",
+   "type": "Open Cluster",
+   "con": "Sct",
+   "ra": 18.7533,
+   "dec": -9.4,
+   "mag": 8,
+   "sizeArcmin": 15,
+   "size": "15′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M27",
+   "name": "Dumbbell Nebula",
+   "type": "Planetary Nebula",
+   "con": "Vul",
+   "ra": 19.9933,
+   "dec": 22.717,
+   "mag": 7.4,
+   "sizeArcmin": 8,
+   "size": "8′×6′",
+   "showpiece": 9,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Find the little arrow of Sagitta (between Altair and Albireo). From the arrow’s tip, γ Sagittae, move 3° due north."
+  },
+  {
+   "id": "M28",
+   "name": "M28",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 18.4083,
+   "dec": -24.867,
+   "mag": 6.8,
+   "sizeArcmin": 11,
+   "size": "11′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M29",
+   "name": "Cooling Tower Cluster",
+   "type": "Open Cluster",
+   "con": "Cyg",
+   "ra": 20.3983,
+   "dec": 38.517,
+   "mag": 7.1,
+   "sizeArcmin": 7,
+   "size": "7′",
+   "showpiece": 3,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M30",
+   "name": "M30",
+   "type": "Globular Cluster",
+   "con": "Cap",
+   "ra": 21.6733,
+   "dec": -23.183,
+   "mag": 7.2,
+   "sizeArcmin": 12,
+   "size": "12′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M31",
+   "name": "Andromeda Galaxy",
+   "type": "Galaxy",
+   "con": "And",
+   "ra": 0.7117,
+   "dec": 41.267,
+   "mag": 3.4,
+   "sizeArcmin": 178,
+   "size": "178′×63′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Alpheratz (corner of the Great Square) hop two stars east to Mirach (β And). Turn north-west through μ And to ν And — M31 is the elongated glow just beyond."
+  },
+  {
+   "id": "M32",
+   "name": "Andromeda satellite",
+   "type": "Galaxy",
+   "con": "And",
+   "ra": 0.7117,
+   "dec": 40.867,
+   "mag": 8.1,
+   "sizeArcmin": 8,
+   "size": "8′×6′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Right next to the core of M31 (0.4° south) — a small, bright oval."
+  },
+  {
+   "id": "M33",
+   "name": "Triangulum Galaxy",
+   "type": "Galaxy",
+   "con": "Tri",
+   "ra": 1.565,
+   "dec": 30.65,
+   "mag": 5.7,
+   "sizeArcmin": 73,
+   "size": "73′×45′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "On the opposite side of Mirach from M31, about 4° west of α Trianguli. Large and faint: use the lowest power and averted vision."
+  },
+  {
+   "id": "M34",
+   "name": "M34",
+   "type": "Open Cluster",
+   "con": "Per",
+   "ra": 2.7,
+   "dec": 42.783,
+   "mag": 5.5,
+   "sizeArcmin": 35,
+   "size": "35′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Look halfway between Algol and Almach (γ And). Binoculars show a loose spray of stars."
+  },
+  {
+   "id": "M35",
+   "name": "M35",
+   "type": "Open Cluster",
+   "con": "Gem",
+   "ra": 6.1483,
+   "dec": 24.333,
+   "mag": 5.3,
+   "sizeArcmin": 28,
+   "size": "28′",
+   "showpiece": 8,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "At Castor’s feet: from Propus (η Gem) move about 2.3° north-west. Binoculars show a rich, round glow."
+  },
+  {
+   "id": "M36",
+   "name": "Pinwheel Cluster",
+   "type": "Open Cluster",
+   "con": "Aur",
+   "ra": 5.6017,
+   "dec": 34.133,
+   "mag": 6.3,
+   "sizeArcmin": 12,
+   "size": "12′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Inside the Auriga pentagon, between Elnath and θ Aurigae. M38, M36 and M37 run in a diagonal line from north-west to south-east."
+  },
+  {
+   "id": "M37",
+   "name": "M37",
+   "type": "Open Cluster",
+   "con": "Aur",
+   "ra": 5.8733,
+   "dec": 32.55,
+   "mag": 6.2,
+   "sizeArcmin": 24,
+   "size": "24′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "The south-eastern member of the Auriga trio: about 4° south-east of M36, and roughly 6° east-north-east of Elnath."
+  },
+  {
+   "id": "M38",
+   "name": "Starfish Cluster",
+   "type": "Open Cluster",
+   "con": "Aur",
+   "ra": 5.4733,
+   "dec": 35.833,
+   "mag": 7.4,
+   "sizeArcmin": 21,
+   "size": "21′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "The north-western member of the Auriga trio, about 2.3° north-west of M36."
+  },
+  {
+   "id": "M39",
+   "name": "M39",
+   "type": "Open Cluster",
+   "con": "Cyg",
+   "ra": 21.5367,
+   "dec": 48.433,
+   "mag": 4.6,
+   "sizeArcmin": 32,
+   "size": "32′",
+   "showpiece": 5,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "About 9° east-north-east of Deneb — a large, loose triangle of stars ideal for binoculars."
+  },
+  {
+   "id": "M40",
+   "name": "Winnecke 4",
+   "type": "Double Star",
+   "con": "UMa",
+   "ra": 12.3733,
+   "dec": 58.083,
+   "mag": 8.4,
+   "sizeArcmin": 1,
+   "size": "50″ pair",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M41",
+   "name": "M41",
+   "type": "Open Cluster",
+   "con": "CMa",
+   "ra": 6.7667,
+   "dec": -20.733,
+   "mag": 4.5,
+   "sizeArcmin": 38,
+   "size": "38′",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "Exactly 4° due south of Sirius — easy in binoculars, even from a city."
+  },
+  {
+   "id": "M42",
+   "name": "Orion Nebula",
+   "type": "Emission Nebula",
+   "con": "Ori",
+   "ra": 5.59,
+   "dec": -5.45,
+   "mag": 4,
+   "sizeArcmin": 85,
+   "size": "85′×60′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Below Orion’s Belt hangs his Sword. The middle “star” of the Sword is the nebula itself — visible to the naked eye."
+  },
+  {
+   "id": "M43",
+   "name": "De Mairan’s Nebula",
+   "type": "Emission Nebula",
+   "con": "Ori",
+   "ra": 5.5933,
+   "dec": -5.267,
+   "mag": 9,
+   "sizeArcmin": 20,
+   "size": "20′×15′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M44",
+   "name": "Beehive Cluster (Praesepe)",
+   "type": "Open Cluster",
+   "con": "Cnc",
+   "ra": 8.6683,
+   "dec": 19.983,
+   "mag": 3.7,
+   "sizeArcmin": 95,
+   "size": "95′",
+   "showpiece": 9,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "Between Pollux and Regulus, framed by γ and δ Cancri. A naked-eye misty patch from dark sites; a swarm of stars in binoculars."
+  },
+  {
+   "id": "M45",
+   "name": "Pleiades (Seven Sisters)",
+   "type": "Open Cluster",
+   "con": "Tau",
+   "ra": 3.7833,
+   "dec": 24.117,
+   "mag": 1.6,
+   "sizeArcmin": 110,
+   "size": "110′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "Follow the line of Orion’s Belt north-west past Aldebaran to the tiny dipper-shaped cluster."
+  },
+  {
+   "id": "M46",
+   "name": "M46",
+   "type": "Open Cluster",
+   "con": "Pup",
+   "ra": 7.6967,
+   "dec": -14.817,
+   "mag": 6,
+   "sizeArcmin": 27,
+   "size": "27′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "About 14° east of Sirius; M47 is the brighter, looser cluster 1.3° west of M46 — both fit in one binocular field."
+  },
+  {
+   "id": "M47",
+   "name": "M47",
+   "type": "Open Cluster",
+   "con": "Pup",
+   "ra": 7.61,
+   "dec": -14.5,
+   "mag": 5.2,
+   "sizeArcmin": 30,
+   "size": "30′",
+   "showpiece": 6,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier",
+   "hop": "About 12° east of Sirius; M46 is the fainter, richer cluster 1.3° to its east."
+  },
+  {
+   "id": "M48",
+   "name": "M48",
+   "type": "Open Cluster",
+   "con": "Hya",
+   "ra": 8.23,
+   "dec": -5.8,
+   "mag": 5.5,
+   "sizeArcmin": 54,
+   "size": "54′",
+   "showpiece": 5,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M49",
+   "name": "M49",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.4967,
+   "dec": 8,
+   "mag": 8.4,
+   "sizeArcmin": 9,
+   "size": "9′×7′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M50",
+   "name": "Heart-Shaped Cluster",
+   "type": "Open Cluster",
+   "con": "Mon",
+   "ra": 7.0533,
+   "dec": -8.333,
+   "mag": 5.9,
+   "sizeArcmin": 16,
+   "size": "16′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M51",
+   "name": "Whirlpool Galaxy",
+   "type": "Galaxy",
+   "con": "CVn",
+   "ra": 13.4983,
+   "dec": 47.2,
+   "mag": 8.4,
+   "sizeArcmin": 11,
+   "size": "11′×7′",
+   "showpiece": 9,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "From Alkaid (end of the Big Dipper’s handle) go about 3.5° west-south-west. Look for two round glows — the Whirlpool and its companion."
+  },
+  {
+   "id": "M52",
+   "name": "M52",
+   "type": "Open Cluster",
+   "con": "Cas",
+   "ra": 23.4033,
+   "dec": 61.583,
+   "mag": 7.3,
+   "sizeArcmin": 13,
+   "size": "13′",
+   "showpiece": 4,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Extend the line from Schedar through Caph by about the same distance again (≈6°)."
+  },
+  {
+   "id": "M53",
+   "name": "M53",
+   "type": "Globular Cluster",
+   "con": "Com",
+   "ra": 13.215,
+   "dec": 18.167,
+   "mag": 7.6,
+   "sizeArcmin": 13,
+   "size": "13′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Only 1° north-east of α Comae Berenices (Diadem)."
+  },
+  {
+   "id": "M54",
+   "name": "M54",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 18.9183,
+   "dec": -30.483,
+   "mag": 7.6,
+   "sizeArcmin": 12,
+   "size": "12′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M55",
+   "name": "M55",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 19.6667,
+   "dec": -30.967,
+   "mag": 6.3,
+   "sizeArcmin": 19,
+   "size": "19′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M56",
+   "name": "M56",
+   "type": "Globular Cluster",
+   "con": "Lyr",
+   "ra": 19.2767,
+   "dec": 30.183,
+   "mag": 8.3,
+   "sizeArcmin": 9,
+   "size": "9′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M57",
+   "name": "Ring Nebula",
+   "type": "Planetary Nebula",
+   "con": "Lyr",
+   "ra": 18.8933,
+   "dec": 33.033,
+   "mag": 8.8,
+   "sizeArcmin": 1.4,
+   "size": "1.4′×1′",
+   "showpiece": 9,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Halfway between Sheliak (β Lyr) and Sulafat (γ Lyr), the bottom two stars of Lyra’s parallelogram."
+  },
+  {
+   "id": "M58",
+   "name": "M58",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.6283,
+   "dec": 11.817,
+   "mag": 9.7,
+   "sizeArcmin": 6,
+   "size": "6′×5′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M59",
+   "name": "M59",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.7,
+   "dec": 11.65,
+   "mag": 9.6,
+   "sizeArcmin": 5,
+   "size": "5′×3′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M60",
+   "name": "M60",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.7283,
+   "dec": 11.55,
+   "mag": 8.8,
+   "sizeArcmin": 7,
+   "size": "7′×6′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M61",
+   "name": "M61",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.365,
+   "dec": 4.467,
+   "mag": 9.7,
+   "sizeArcmin": 6,
+   "size": "6′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M62",
+   "name": "M62",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 17.02,
+   "dec": -30.117,
+   "mag": 6.5,
+   "sizeArcmin": 15,
+   "size": "15′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M63",
+   "name": "Sunflower Galaxy",
+   "type": "Galaxy",
+   "con": "CVn",
+   "ra": 13.2633,
+   "dec": 42.033,
+   "mag": 8.6,
+   "sizeArcmin": 12,
+   "size": "12′×8′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "One-third of the way from Cor Caroli toward Alkaid."
+  },
+  {
+   "id": "M64",
+   "name": "Black Eye Galaxy",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.945,
+   "dec": 21.683,
+   "mag": 8.5,
+   "sizeArcmin": 10,
+   "size": "10′×5′",
+   "showpiece": 6,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M65",
+   "name": "Leo Triplet (M65)",
+   "type": "Galaxy",
+   "con": "Leo",
+   "ra": 11.315,
+   "dec": 13.083,
+   "mag": 9.3,
+   "sizeArcmin": 10,
+   "size": "10′×3′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "The Leo Triplet: about 2.5° south-south-east of Chertan (θ Leo), the hind-quarter star of Leo. M65 and M66 share one low-power field."
+  },
+  {
+   "id": "M66",
+   "name": "Leo Triplet (M66)",
+   "type": "Galaxy",
+   "con": "Leo",
+   "ra": 11.3367,
+   "dec": 12.983,
+   "mag": 8.9,
+   "sizeArcmin": 9,
+   "size": "9′×4′",
+   "showpiece": 6,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "The Leo Triplet: about 2.5° south-south-east of Chertan (θ Leo). M66 is the brighter, eastern galaxy of the M65/M66 pair."
+  },
+  {
+   "id": "M67",
+   "name": "King Cobra Cluster",
+   "type": "Open Cluster",
+   "con": "Cnc",
+   "ra": 8.855,
+   "dec": 11.817,
+   "mag": 6.1,
+   "sizeArcmin": 30,
+   "size": "30′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M68",
+   "name": "M68",
+   "type": "Globular Cluster",
+   "con": "Hya",
+   "ra": 12.6583,
+   "dec": -26.75,
+   "mag": 7.8,
+   "sizeArcmin": 11,
+   "size": "11′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M69",
+   "name": "M69",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 18.5233,
+   "dec": -32.35,
+   "mag": 7.6,
+   "sizeArcmin": 10,
+   "size": "10′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M70",
+   "name": "M70",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 18.72,
+   "dec": -32.3,
+   "mag": 7.9,
+   "sizeArcmin": 8,
+   "size": "8′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M71",
+   "name": "M71",
+   "type": "Globular Cluster",
+   "con": "Sge",
+   "ra": 19.8967,
+   "dec": 18.783,
+   "mag": 8.2,
+   "sizeArcmin": 7,
+   "size": "7′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M72",
+   "name": "M72",
+   "type": "Globular Cluster",
+   "con": "Aqr",
+   "ra": 20.8917,
+   "dec": -12.533,
+   "mag": 9.3,
+   "sizeArcmin": 7,
+   "size": "7′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M73",
+   "name": "M73",
+   "type": "Asterism",
+   "con": "Aqr",
+   "ra": 20.9817,
+   "dec": -12.633,
+   "mag": 9,
+   "sizeArcmin": 3,
+   "size": "3′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M74",
+   "name": "Phantom Galaxy",
+   "type": "Galaxy",
+   "con": "Psc",
+   "ra": 1.6117,
+   "dec": 15.783,
+   "mag": 9.4,
+   "sizeArcmin": 10,
+   "size": "10′×9′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M75",
+   "name": "M75",
+   "type": "Globular Cluster",
+   "con": "Sgr",
+   "ra": 20.1017,
+   "dec": -21.917,
+   "mag": 8.5,
+   "sizeArcmin": 7,
+   "size": "7′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M76",
+   "name": "Little Dumbbell Nebula",
+   "type": "Planetary Nebula",
+   "con": "Per",
+   "ra": 1.7067,
+   "dec": 51.567,
+   "mag": 10.1,
+   "sizeArcmin": 2.7,
+   "size": "2.7′×1.8′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M77",
+   "name": "Cetus A",
+   "type": "Galaxy",
+   "con": "Cet",
+   "ra": 2.7117,
+   "dec": -0.017,
+   "mag": 8.9,
+   "sizeArcmin": 7,
+   "size": "7′×6′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M78",
+   "name": "M78",
+   "type": "Reflection Nebula",
+   "con": "Ori",
+   "ra": 5.7783,
+   "dec": 0.05,
+   "mag": 8.3,
+   "sizeArcmin": 8,
+   "size": "8′×6′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "About 2.5° north-north-east of Alnitak (the eastern star of Orion’s Belt)."
+  },
+  {
+   "id": "M79",
+   "name": "M79",
+   "type": "Globular Cluster",
+   "con": "Lep",
+   "ra": 5.4083,
+   "dec": -24.55,
+   "mag": 7.7,
+   "sizeArcmin": 10,
+   "size": "10′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M80",
+   "name": "M80",
+   "type": "Globular Cluster",
+   "con": "Sco",
+   "ra": 16.2833,
+   "dec": -22.983,
+   "mag": 7.3,
+   "sizeArcmin": 10,
+   "size": "10′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M81",
+   "name": "Bode’s Galaxy",
+   "type": "Galaxy",
+   "con": "UMa",
+   "ra": 9.9267,
+   "dec": 69.067,
+   "mag": 6.9,
+   "sizeArcmin": 27,
+   "size": "27′×14′",
+   "showpiece": 8,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Draw a line from Phecda diagonally through Dubhe and extend it the same distance again (~10°). M81 and M82 share one low-power field."
+  },
+  {
+   "id": "M82",
+   "name": "Cigar Galaxy",
+   "type": "Galaxy",
+   "con": "UMa",
+   "ra": 9.93,
+   "dec": 69.683,
+   "mag": 8.4,
+   "sizeArcmin": 11,
+   "size": "11′×5′",
+   "showpiece": 8,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Draw a line from Phecda through Dubhe and extend it ~10° further. M82 is the thin “cigar” 0.6° north of M81."
+  },
+  {
+   "id": "M83",
+   "name": "Southern Pinwheel Galaxy",
+   "type": "Galaxy",
+   "con": "Hya",
+   "ra": 13.6167,
+   "dec": -29.867,
+   "mag": 7.6,
+   "sizeArcmin": 13,
+   "size": "13′×12′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M84",
+   "name": "Markarian’s Chain (M84)",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.4183,
+   "dec": 12.883,
+   "mag": 9.1,
+   "sizeArcmin": 6,
+   "size": "6′×5′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M85",
+   "name": "M85",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.4233,
+   "dec": 18.183,
+   "mag": 9.1,
+   "sizeArcmin": 7,
+   "size": "7′×5′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M86",
+   "name": "Markarian’s Chain (M86)",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.4367,
+   "dec": 12.95,
+   "mag": 8.9,
+   "sizeArcmin": 9,
+   "size": "9′×6′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M87",
+   "name": "Virgo A",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.5133,
+   "dec": 12.383,
+   "mag": 8.6,
+   "sizeArcmin": 7,
+   "size": "7′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M88",
+   "name": "M88",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.5333,
+   "dec": 14.417,
+   "mag": 9.6,
+   "sizeArcmin": 7,
+   "size": "7′×4′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M89",
+   "name": "M89",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.595,
+   "dec": 12.55,
+   "mag": 9.8,
+   "sizeArcmin": 5,
+   "size": "5′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M90",
+   "name": "M90",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.6133,
+   "dec": 13.167,
+   "mag": 9.5,
+   "sizeArcmin": 10,
+   "size": "10′×4′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M91",
+   "name": "M91",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.59,
+   "dec": 14.5,
+   "mag": 10.2,
+   "sizeArcmin": 5,
+   "size": "5′×4′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M92",
+   "name": "M92",
+   "type": "Globular Cluster",
+   "con": "Her",
+   "ra": 17.285,
+   "dec": 43.133,
+   "mag": 6.4,
+   "sizeArcmin": 14,
+   "size": "14′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "About 6° due north of π Herculis (the Keystone’s north-east corner). Often overlooked next to M13 — but nearly as fine."
+  },
+  {
+   "id": "M93",
+   "name": "M93",
+   "type": "Open Cluster",
+   "con": "Pup",
+   "ra": 7.7433,
+   "dec": -23.867,
+   "mag": 6.2,
+   "sizeArcmin": 22,
+   "size": "22′",
+   "showpiece": 5,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M94",
+   "name": "Croc’s Eye Galaxy",
+   "type": "Galaxy",
+   "con": "CVn",
+   "ra": 12.8483,
+   "dec": 41.117,
+   "mag": 8.2,
+   "sizeArcmin": 11,
+   "size": "11′×9′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Forms a triangle with Cor Caroli and Chara (β CVn), about 3° north of the line joining them."
+  },
+  {
+   "id": "M95",
+   "name": "M95",
+   "type": "Galaxy",
+   "con": "Leo",
+   "ra": 10.7333,
+   "dec": 11.7,
+   "mag": 9.7,
+   "sizeArcmin": 7,
+   "size": "7′×5′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M96",
+   "name": "M96",
+   "type": "Galaxy",
+   "con": "Leo",
+   "ra": 10.78,
+   "dec": 11.817,
+   "mag": 9.2,
+   "sizeArcmin": 7,
+   "size": "7′×5′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M97",
+   "name": "Owl Nebula",
+   "type": "Planetary Nebula",
+   "con": "UMa",
+   "ra": 11.2467,
+   "dec": 55.017,
+   "mag": 9.9,
+   "sizeArcmin": 3.4,
+   "size": "3.4′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "About 2.3° south-east of Merak (β UMa, bottom of the Dipper’s bowl). M108 is 0.8° west of the Owl."
+  },
+  {
+   "id": "M98",
+   "name": "M98",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.23,
+   "dec": 14.9,
+   "mag": 10.1,
+   "sizeArcmin": 10,
+   "size": "10′×3′",
+   "showpiece": 1,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M99",
+   "name": "M99",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.3133,
+   "dec": 14.417,
+   "mag": 9.9,
+   "sizeArcmin": 5,
+   "size": "5′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M100",
+   "name": "M100",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.3817,
+   "dec": 15.817,
+   "mag": 9.3,
+   "sizeArcmin": 7,
+   "size": "7′×6′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M101",
+   "name": "Pinwheel Galaxy",
+   "type": "Galaxy",
+   "con": "UMa",
+   "ra": 14.0533,
+   "dec": 54.35,
+   "mag": 7.9,
+   "sizeArcmin": 29,
+   "size": "29′×27′",
+   "showpiece": 6,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Forms an equilateral triangle with Mizar and Alkaid, on the side away from the Dipper’s bowl. Large and faint — needs dark skies."
+  },
+  {
+   "id": "M102",
+   "name": "Spindle Galaxy",
+   "type": "Galaxy",
+   "con": "Dra",
+   "ra": 15.1083,
+   "dec": 55.767,
+   "mag": 9.9,
+   "sizeArcmin": 6,
+   "size": "6′×3′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M103",
+   "name": "M103",
+   "type": "Open Cluster",
+   "con": "Cas",
+   "ra": 1.5533,
+   "dec": 60.7,
+   "mag": 7.4,
+   "sizeArcmin": 6,
+   "size": "6′",
+   "showpiece": 4,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Just 1° east-north-east of Ruchbah (δ Cas)."
+  },
+  {
+   "id": "M104",
+   "name": "Sombrero Galaxy",
+   "type": "Galaxy",
+   "con": "Vir",
+   "ra": 12.6667,
+   "dec": -11.617,
+   "mag": 8,
+   "sizeArcmin": 9,
+   "size": "9′×4′",
+   "showpiece": 7,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "Start at Algorab (δ Corvi), the upper-left corner of Corvus, and move about 5° north-east toward Spica, just past the small triangle asterism called the “Stargate”."
+  },
+  {
+   "id": "M105",
+   "name": "M105",
+   "type": "Galaxy",
+   "con": "Leo",
+   "ra": 10.7967,
+   "dec": 12.583,
+   "mag": 9.3,
+   "sizeArcmin": 5,
+   "size": "5′×4′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M106",
+   "name": "M106",
+   "type": "Galaxy",
+   "con": "CVn",
+   "ra": 12.3167,
+   "dec": 47.3,
+   "mag": 8.4,
+   "sizeArcmin": 19,
+   "size": "19′×8′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M107",
+   "name": "M107",
+   "type": "Globular Cluster",
+   "con": "Oph",
+   "ra": 16.5417,
+   "dec": -13.05,
+   "mag": 7.9,
+   "sizeArcmin": 13,
+   "size": "13′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M108",
+   "name": "Surfboard Galaxy",
+   "type": "Galaxy",
+   "con": "UMa",
+   "ra": 11.1917,
+   "dec": 55.667,
+   "mag": 10,
+   "sizeArcmin": 8,
+   "size": "8′×2′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "About 1.5° south-east of Merak (β UMa); the Owl Nebula M97 is 0.8° further east."
+  },
+  {
+   "id": "M109",
+   "name": "M109",
+   "type": "Galaxy",
+   "con": "UMa",
+   "ra": 11.96,
+   "dec": 53.383,
+   "mag": 9.8,
+   "sizeArcmin": 8,
+   "size": "8′×5′",
+   "showpiece": 2,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier"
+  },
+  {
+   "id": "M110",
+   "name": "Andromeda satellite",
+   "type": "Galaxy",
+   "con": "And",
+   "ra": 0.6733,
+   "dec": 41.683,
+   "mag": 8.5,
+   "sizeArcmin": 22,
+   "size": "22′×11′",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "Messier",
+   "hop": "In the same low-power field as M31, about 0.6° north-west of its core."
+  },
+  {
+   "id": "NGC869-884",
+   "name": "Double Cluster",
+   "type": "Open Cluster",
+   "con": "Per",
+   "ra": 2.3417,
+   "dec": 57.133,
+   "mag": 3.7,
+   "sizeArcmin": 60,
+   "size": "2 × 30′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 869 / NGC 884",
+   "hop": "Midway between Ruchbah/Segin (Cassiopeia) and Mirfak (Perseus). Visible to the naked eye as a brighter knot in the Milky Way."
+  },
+  {
+   "id": "NGC7000",
+   "name": "North America Nebula",
+   "type": "Emission Nebula",
+   "con": "Cyg",
+   "ra": 20.9883,
+   "dec": 44.333,
+   "mag": 4,
+   "sizeArcmin": 120,
+   "size": "120′×100′",
+   "showpiece": 6,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 7000",
+   "hop": "About 3° east of Deneb. Needs a dark sky; a UHC filter held to the eye or wide binoculars reveal the “Gulf of Mexico” outline."
+  },
+  {
+   "id": "NGC6960-6992",
+   "name": "Veil Nebula",
+   "type": "Supernova Remnant",
+   "con": "Cyg",
+   "ra": 20.85,
+   "dec": 30.667,
+   "mag": 7,
+   "sizeArcmin": 180,
+   "size": "3° loop",
+   "showpiece": 7,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 6960 / 6992",
+   "hop": "About 3° south of Aljanah (ε Cygni). The western arc runs right through the star 52 Cygni — use an OIII filter."
+  },
+  {
+   "id": "NGC253",
+   "name": "Sculptor Galaxy",
+   "type": "Galaxy",
+   "con": "Scl",
+   "ra": 0.7933,
+   "dec": -25.283,
+   "mag": 7.1,
+   "sizeArcmin": 27,
+   "size": "27′×7′",
+   "showpiece": 7,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 253",
+   "hop": "About 7.5° due south of Diphda (β Ceti). A long, bright spindle in binoculars."
+  },
+  {
+   "id": "NGC5139",
+   "name": "Omega Centauri",
+   "type": "Globular Cluster",
+   "con": "Cen",
+   "ra": 13.4467,
+   "dec": -47.483,
+   "mag": 3.7,
+   "sizeArcmin": 36,
+   "size": "36′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 5139",
+   "hop": "From Spica go about 36° (3½ fists) due south. From the northern tropics it skims the southern horizon — check it at its highest."
+  },
+  {
+   "id": "NGC104",
+   "name": "47 Tucanae",
+   "type": "Globular Cluster",
+   "con": "Tuc",
+   "ra": 0.4017,
+   "dec": -72.083,
+   "mag": 4,
+   "sizeArcmin": 31,
+   "size": "31′",
+   "showpiece": 9,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 104",
+   "hop": "Just beside the Small Magellanic Cloud — the second-brightest globular in the sky (southern hemisphere)."
+  },
+  {
+   "id": "NGC3372",
+   "name": "Carina Nebula",
+   "type": "Emission Nebula",
+   "con": "Car",
+   "ra": 10.7517,
+   "dec": -59.867,
+   "mag": 1,
+   "sizeArcmin": 120,
+   "size": "120′",
+   "showpiece": 10,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 3372",
+   "hop": "In the southern Milky Way of Carina; visible to the naked eye as a bright knot, best below about +20° latitude."
+  },
+  {
+   "id": "NGC7293",
+   "name": "Helix Nebula",
+   "type": "Planetary Nebula",
+   "con": "Aqr",
+   "ra": 22.4933,
+   "dec": -20.833,
+   "mag": 7.6,
+   "sizeArcmin": 16,
+   "size": "16′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 7293"
+  },
+  {
+   "id": "NGC6543",
+   "name": "Cat’s Eye Nebula",
+   "type": "Planetary Nebula",
+   "con": "Dra",
+   "ra": 17.9767,
+   "dec": 66.633,
+   "mag": 8.1,
+   "sizeArcmin": 0.3,
+   "size": "20″",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 6543",
+   "hop": "Roughly halfway between δ and ζ Draconis, near the north ecliptic pole. A vivid blue-green disk at high power."
+  },
+  {
+   "id": "NGC457",
+   "name": "Owl (E.T.) Cluster",
+   "type": "Open Cluster",
+   "con": "Cas",
+   "ra": 1.3183,
+   "dec": 58.333,
+   "mag": 6.4,
+   "sizeArcmin": 13,
+   "size": "13′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 457",
+   "hop": "About 2° south-south-west of Ruchbah (δ Cas). Two bright “eyes” and outstretched “arms” of stars."
+  },
+  {
+   "id": "NGC2244",
+   "name": "Rosette Cluster & Nebula",
+   "type": "Emission Nebula",
+   "con": "Mon",
+   "ra": 6.54,
+   "dec": 4.867,
+   "mag": 4.8,
+   "sizeArcmin": 80,
+   "size": "80′ (nebula)",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 2237–2244",
+   "hop": "About 10° east of Betelgeuse. The cluster is easy; the ring of nebula needs a dark sky and a UHC filter."
+  },
+  {
+   "id": "NGC7009",
+   "name": "Saturn Nebula",
+   "type": "Planetary Nebula",
+   "con": "Aqr",
+   "ra": 21.07,
+   "dec": -11.367,
+   "mag": 8,
+   "sizeArcmin": 0.5,
+   "size": "30″",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 7009",
+   "hop": "About 1.3° west of ν Aquarii. A small greenish disk; high power shows the faint “ring” extensions."
+  },
+  {
+   "id": "NGC2392",
+   "name": "Eskimo Nebula",
+   "type": "Planetary Nebula",
+   "con": "Gem",
+   "ra": 7.4867,
+   "dec": 20.917,
+   "mag": 9.2,
+   "sizeArcmin": 0.8,
+   "size": "48″",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 2392",
+   "hop": "About 2.4° east-south-east of Wasat (δ Geminorum). A blue-green disk with a central star."
+  },
+  {
+   "id": "NGC4565",
+   "name": "Needle Galaxy",
+   "type": "Galaxy",
+   "con": "Com",
+   "ra": 12.605,
+   "dec": 25.983,
+   "mag": 9.6,
+   "sizeArcmin": 16,
+   "size": "16′×3′",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 4565"
+  },
+  {
+   "id": "NGC6826",
+   "name": "Blinking Planetary",
+   "type": "Planetary Nebula",
+   "con": "Cyg",
+   "ra": 19.7467,
+   "dec": 50.517,
+   "mag": 8.8,
+   "sizeArcmin": 0.5,
+   "size": "30″",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 6826"
+  },
+  {
+   "id": "NGC2264",
+   "name": "Christmas Tree Cluster",
+   "type": "Open Cluster",
+   "con": "Mon",
+   "ra": 6.685,
+   "dec": 9.883,
+   "mag": 3.9,
+   "sizeArcmin": 20,
+   "size": "20′",
+   "showpiece": 5,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 2264"
+  },
+  {
+   "id": "NGC7662",
+   "name": "Blue Snowball Nebula",
+   "type": "Planetary Nebula",
+   "con": "And",
+   "ra": 23.4317,
+   "dec": 42.55,
+   "mag": 8.6,
+   "sizeArcmin": 0.5,
+   "size": "30″",
+   "showpiece": 4,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 7662",
+   "hop": "About 2.5° south-west of ι Andromedae. Small, bright and distinctly blue at 100×+."
+  },
+  {
+   "id": "NGC6231",
+   "name": "Table of Scorpius",
+   "type": "Open Cluster",
+   "con": "Sco",
+   "ra": 16.9,
+   "dec": -41.8,
+   "mag": 2.6,
+   "sizeArcmin": 15,
+   "size": "15′",
+   "showpiece": 6,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 6231",
+   "hop": "Just north of ζ Scorpii in the Scorpion’s tail — a compact sparkling cluster."
+  },
+  {
+   "id": "NGC3242",
+   "name": "Ghost of Jupiter",
+   "type": "Planetary Nebula",
+   "con": "Hya",
+   "ra": 10.4133,
+   "dec": -18.633,
+   "mag": 7.7,
+   "sizeArcmin": 0.6,
+   "size": "40″",
+   "showpiece": 5,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 3242",
+   "hop": "About 1.8° south of μ Hydrae. A bright, blue disk at 100×."
+  },
+  {
+   "id": "NGC5128",
+   "name": "Centaurus A",
+   "type": "Galaxy",
+   "con": "Cen",
+   "ra": 13.425,
+   "dec": -43.017,
+   "mag": 6.8,
+   "sizeArcmin": 26,
+   "size": "26′×20′",
+   "showpiece": 6,
+   "gear": [
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 5128",
+   "hop": "About 4.5° north of Omega Centauri — a bright glow split by a dark dust lane."
+  },
+  {
+   "id": "NGC891",
+   "name": "Silver Sliver Galaxy",
+   "type": "Galaxy",
+   "con": "And",
+   "ra": 2.3767,
+   "dec": 42.35,
+   "mag": 9.9,
+   "sizeArcmin": 13,
+   "size": "13′×3′",
+   "showpiece": 3,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 891"
+  },
+  {
+   "id": "IC2602",
+   "name": "Southern Pleiades",
+   "type": "Open Cluster",
+   "con": "Car",
+   "ra": 10.7167,
+   "dec": -64.4,
+   "mag": 1.9,
+   "sizeArcmin": 50,
+   "size": "50′",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "IC 2602",
+   "hop": "Just south-east of the Carina Nebula — a naked-eye cluster for southern observers."
+  },
+  {
+   "id": "LMC",
+   "name": "Large Magellanic Cloud",
+   "type": "Galaxy",
+   "con": "Dor",
+   "ra": 5.3933,
+   "dec": -69.75,
+   "mag": 0.9,
+   "sizeArcmin": 650,
+   "size": "11°",
+   "showpiece": 9,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "ESO 56-115",
+   "hop": "A detached piece of the Milky Way in Dorado, visible only from the southern hemisphere."
+  },
+  {
+   "id": "SMC",
+   "name": "Small Magellanic Cloud",
+   "type": "Galaxy",
+   "con": "Tuc",
+   "ra": 0.8783,
+   "dec": -72.817,
+   "mag": 2.7,
+   "sizeArcmin": 320,
+   "size": "5°",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "NGC 292",
+   "hop": "Next to 47 Tucanae — a naked-eye cloud visible only from the southern hemisphere."
+  },
+  {
+   "id": "Cr399",
+   "name": "Coathanger (Brocchi’s Cluster)",
+   "type": "Asterism",
+   "con": "Vul",
+   "ra": 19.4233,
+   "dec": 20.183,
+   "mag": 3.6,
+   "sizeArcmin": 60,
+   "size": "60′",
+   "showpiece": 7,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "Collinder 399",
+   "hop": "About one-third of the way from Altair toward Vega. Binoculars show an upside-down coat hanger of 10 stars."
+  },
+  {
+   "id": "Mel111",
+   "name": "Coma Star Cluster",
+   "type": "Open Cluster",
+   "con": "Com",
+   "ra": 12.4167,
+   "dec": 26,
+   "mag": 1.8,
+   "sizeArcmin": 275,
+   "size": "4.5°",
+   "showpiece": 6,
+   "gear": [
+    "naked",
+    "binoculars"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "Melotte 111",
+   "hop": "A sprinkle of faint naked-eye stars north-east of Denebola (Leo’s tail), toward Arcturus."
+  },
+  {
+   "id": "Albireo",
+   "name": "Albireo (β Cygni)",
+   "type": "Double Star",
+   "con": "Cyg",
+   "ra": 19.5117,
+   "dec": 27.967,
+   "mag": 3.1,
+   "sizeArcmin": 0.6,
+   "size": "34″ gold-blue pair",
+   "showpiece": 8,
+   "gear": [
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "β Cyg",
+   "hop": "The head of the swan, at the foot of the Northern Cross — roughly halfway between Vega and Altair. Any telescope at 30× splits it into gold and blue."
+  },
+  {
+   "id": "Mizar",
+   "name": "Mizar & Alcor",
+   "type": "Double Star",
+   "con": "UMa",
+   "ra": 13.3983,
+   "dec": 54.917,
+   "mag": 2.2,
+   "sizeArcmin": 12,
+   "size": "12′ (Alcor) / 14″",
+   "showpiece": 6,
+   "gear": [
+    "naked",
+    "binoculars",
+    "telescope"
+   ],
+   "catalog": "NGC/IC",
+   "alias": "ζ UMa",
+   "hop": "The middle star of the Big Dipper’s handle. Sharp eyes see Alcor beside it; a telescope splits Mizar itself."
+  }
+ ]
+}
