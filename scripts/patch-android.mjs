@@ -8,6 +8,7 @@
  *  • Declares GPS as optional so the APK still installs on devices without it.
  *  • Sets versionCode / versionName from ANDROID_VERSION_CODE / ANDROID_VERSION_NAME
  *    (CI uses the GitHub run number so every build is a valid upgrade of the previous one).
+ *  • Signs debug builds with the keystore at DEBUG_KEYSTORE_PATH when that variable is set.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -75,6 +76,30 @@ if (existsSync(gradlePath)) {
     gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${n}`)
   }
   if (name) gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${name.replace(/"/g, '')}"`)
+
+  // Debug builds must always be signed with the same key, or Android refuses to install a new APK over
+  // the old one. AGP's default debug-key location is not dependable on CI runners, so when
+  // DEBUG_KEYSTORE_PATH is set, sign with that keystore explicitly (standard debug passwords/alias).
+  if (!gradle.includes('DEBUG_KEYSTORE_PATH')) {
+    gradle = gradle.replace(
+      /^android \{\n/m,
+      `android {
+    // Added by scripts/patch-android.mjs: use a fixed debug key when DEBUG_KEYSTORE_PATH is set
+    signingConfigs {
+        debug {
+            def fixedDebugKeystore = System.getenv("DEBUG_KEYSTORE_PATH")
+            if (fixedDebugKeystore) {
+                storeFile file(fixedDebugKeystore)
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+    }
+`,
+    )
+    if (!gradle.includes('DEBUG_KEYSTORE_PATH')) console.warn('[patch-android] could not find `android {` in build.gradle — debug signing override not added')
+  }
 
   if (gradle !== before) {
     writeFileSync(gradlePath, gradle)

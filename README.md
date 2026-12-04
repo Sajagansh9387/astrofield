@@ -105,7 +105,16 @@ To check by hand, open **Progress → Check for App & Data Updates**. The app al
    base64 -w0 debug.keystore      # macOS: base64 -i debug.keystore
    ```
 
-   Save the output as the repository secret `DEBUG_KEYSTORE_BASE64`. Keep the keystore out of git. Without the secret, CI keeps its debug key in the Actions cache. If that cache expires, you have to uninstall the app once before the next APK will install.
+   Save the output as the repository secret `DEBUG_KEYSTORE_BASE64`. Keep the keystore out of git.
+
+   - CI writes the key to a file and sets `DEBUG_KEYSTORE_PATH`. `patch-android.mjs` makes Gradle sign debug builds with that file.
+   - The **Verify APK signing key** step fails the build if the APK ends up signed with any other key.
+   - Without the secret, CI generates one key and keeps it in the Actions cache. If that cache expires, you have to uninstall the app once before the next APK will install.
+   - To sign local builds with the same key, so they install over CI builds, run:
+
+     ```bash
+     DEBUG_KEYSTORE_PATH=/path/to/debug.keystore ./gradlew assembleDebug
+     ```
 4. Optional repository **variables**:
    - `MIN_NATIVE_VERSION_CODE` (default `1`)
    - `CAPAWESOME_APP_ID`

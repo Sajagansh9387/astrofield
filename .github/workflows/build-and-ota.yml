@@ -10,6 +10,7 @@
 #
 # Repository settings (Settings → Secrets and variables → Actions):
 #   secrets.DEBUG_KEYSTORE_BASE64   recommended — a fixed debug keystore so every APK can install over the last one
+#                                   (without it, CI generates one key and keeps it in the Actions cache)
 #   vars.MIN_NATIVE_VERSION_CODE    oldest APK build allowed to take this web bundle (raise when native plugins change)
 #   vars.CAPAWESOME_APP_ID          optional — enables Capawesome Cloud background updates in the app
 #   secrets.CAPAWESOME_TOKEN        optional — lets CI upload bundles to Capawesome Cloud
@@ -81,32 +82,54 @@ jobs:
           npx cap sync android
           node scripts/patch-android.mjs
 
-      # Android only installs an update over an APK signed with the same key. The default debug key is
-      # generated fresh on each runner, so pin one: a secret if provided, otherwise a cached key.
+      # Android only installs an update over an APK signed with the same key, and each runner would
+      # otherwise invent its own debug key. Use the key from the secret, or else one generated once and
+      # kept in the Actions cache. scripts/patch-android.mjs makes Gradle sign with DEBUG_KEYSTORE_PATH.
       - name: Restore cached debug keystore
         if: env.HAS_KEYSTORE_SECRET != 'true'
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
+          path: ~/.android-ci/debug.keystore
+          key: android-debug-keystore-v2
 
-      - name: Install debug keystore from secret
+      - name: Prepare debug signing key
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
+          KS="$HOME/.android-ci/debug.keystore"
+          mkdir -p "$(dirname "$KS")"
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            mkdir -p ~/.android
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > ~/.android/debug.keystore
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KS"
             echo "Using debug keystore from secrets.DEBUG_KEYSTORE_BASE64"
+          elif [ -f "$KS" ]; then
+            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret — using the cached CI debug key. If the cache expires, the next APK will need an uninstall before installing (see README)."
           else
-            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret — using a cached debug key. If the cache expires, the next APK will need an uninstall before installing (see README)."
+            keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret — generated a CI debug key and cached it. Add the secret for a key that never changes (see README)."
           fi
+          FP=$(keytool -exportcert -keystore "$KS" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          echo "Debug signing certificate SHA-256: $FP"
+          echo "DEBUG_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+          echo "EXPECTED_CERT_SHA256=$FP" >> "$GITHUB_ENV"
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK signing key
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "APK signer SHA-256:  $ACTUAL"
+          echo "Expected SHA-256:    $EXPECTED_CERT_SHA256"
+          if [ "$ACTUAL" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::The APK was not signed with the pinned debug key — it would not install over earlier builds."
+            exit 1
+          fi
 
       - name: Package OTA bundle + manifest
         env:
