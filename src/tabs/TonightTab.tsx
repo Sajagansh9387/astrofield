@@ -21,7 +21,7 @@ export function TonightTab() {
   const win = night.bestWindow
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger flex flex-col gap-4">
       <Card>
         <div className="mb-1 flex items-center justify-between gap-2">
           <div>
@@ -105,7 +105,18 @@ export function TonightTab() {
         <HourlyTimeline night={night} />
       </Card>
 
-      {targets ? <HotTargets hot={targets.hot} /> : <Card>Calculating targets…</Card>}
+      {targets ? (
+        <HotTargets hot={targets.hot} />
+      ) : (
+        <Card>
+          <span className="sr-only">Calculating targets…</span>
+          <div className="flex flex-col gap-3" aria-hidden>
+            <div className="skeleton h-5 w-2/3" />
+            <div className="skeleton h-16" />
+            <div className="skeleton h-16" />
+          </div>
+        </Card>
+      )}
 
       <DarkAdaptTimer />
     </div>

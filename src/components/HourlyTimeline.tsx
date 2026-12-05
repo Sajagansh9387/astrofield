@@ -60,6 +60,8 @@ export function HourlyTimeline({ night }: { night: NightForecast }) {
                 d={`M ${x} ${top + plotH} V ${top + plotH - h + Math.min(2, w / 2)} Q ${x} ${top + plotH - h} ${x + Math.min(2, w / 2)} ${top + plotH - h} H ${x + w - Math.min(2, w / 2)} Q ${x + w} ${top + plotH - h} ${x + w} ${top + plotH - h + Math.min(2, w / 2)} V ${top + plotH} Z`}
                 fill={idx === i ? 'var(--c-text)' : 'var(--c-accent)'}
                 opacity={p.dark ? 1 : 0.35}
+                className="bar-grow"
+                style={{ '--i': i, transition: 'fill 0.2s' } as React.CSSProperties}
               />
               {p.moonAlt > 0 && <rect x={x} y={top + plotH + 5} width={w} height={4} rx={1} fill="var(--c-moon)" opacity={0.25 + 0.6 * p.moonIllum} />}
               <rect x={i * bw} y={0} width={bw} height={H} fill="transparent" onPointerEnter={() => setIdx(i)} onPointerDown={() => setIdx(i)} />

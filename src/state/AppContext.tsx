@@ -1,10 +1,11 @@
 import { Geolocation } from '@capacitor/geolocation'
 import { Capacitor } from '@capacitor/core'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { EventDb, Gear, LogEntry, NightForecast, ObsLocation, Settings, TabId } from '../types'
+import type { DeepSkyObject, EventDb, Gear, LogEntry, NightForecast, ObsLocation, Settings, TabId } from '../types'
 import { KEYS, load, save, uid } from '../lib/storage'
 import { approxTimeZone, deviceTimeZone, fmtTime, isValidTimeZone, tonightKey } from '../lib/time'
 import { computeForecast, fetchWeather, getCachedWeather, recordNightScore, type WeatherData } from '../services/weatherForecastService'
+import { loadCatalog, mergeCatalog } from '../lib/catalog'
 import { defaultRemoteDbUrl, getMergedDb, getSyncMeta, syncRemoteDb, type SyncMeta, type SyncResult } from '../services/eventDatabase'
 import { defaultManifestUrl } from '../services/appUpdater'
 
@@ -82,7 +83,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<TabId>('tonight')
   const [now, setNow] = useState(() => Date.now())
   const [weather, setWeather] = useState<WeatherState>({ data: null, source: 'none', loading: false })
-  const [db, setDb] = useState<EventDb>(() => getMergedDb())
+  const [baseDb, setDb] = useState<EventDb>(() => getMergedDb())
+  // Extended OpenNGC catalogue, loaded after first paint and merged under the curated entries.
+  const [catalog, setCatalog] = useState<DeepSkyObject[]>([])
+  useEffect(() => {
+    let alive = true
+    void loadCatalog().then((c) => alive && setCatalog(c))
+    return () => {
+      alive = false
+    }
+  }, [])
+  const db = useMemo<EventDb>(() => (catalog.length ? { ...baseDb, deepSky: mergeCatalog(baseDb.deepSky, catalog) } : baseDb), [baseDb, catalog])
   const [sync, setSync] = useState<SyncState>(() => ({ ...getSyncMeta(), syncing: false }))
   const [log, setLog] = useState<LogEntry[]>(() => load<LogEntry[]>(KEYS.log, []))
   const [selectedKey, setSelectedKey] = useState<string>('')

@@ -145,11 +145,24 @@ There are two sources of events.
   - lunar and solar eclipses, with local visibility;
   - transits of Mercury;
   - planetary oppositions and greatest elongations;
-  - conjunctions closer than 3°;
+  - conjunctions closer than 3°, and planets passing Aldebaran, Regulus, Spica, Antares, the Pleiades and the Beehive;
+  - the Moon passing those stars and clusters, worked out for your own location, including lunar occultations with local disappearance and reappearance times;
+  - planetary stationary points (the start and end of retrograde loops) for Venus, Mars, Jupiter and Saturn;
   - equinoxes and solstices;
   - full and new moons, supermoons and blue moons;
-  - meteor-shower peaks, rated for how much the Moon will interfere.
+  - peaks of 32 meteor showers (13 major, 19 minor, from the IMO working list), rated for how much the Moon will interfere.
 - **Curated data** (`src/data/events.json`): comets, missions and asteroid flybys, plus 138 deep-sky objects with star-hop directions. This includes all 110 Messier objects.
+- **Extended catalogue** (`src/data/catalog.json`): about 770 more NGC, IC and other objects, including every Caldwell object. It is loaded in the background after start-up and merged under the curated entries, so a curated entry with the same id always wins. The selection covers:
+  - galaxies to magnitude 11;
+  - open clusters to 9.5;
+  - globular clusters to 11;
+  - planetary nebulae to 12;
+  - bright nebulae to 10;
+  - named objects to 12.
+
+  It ships inside the app and its OTA bundle, not the synced database, so syncs stay small. The app writes its own star-hop instructions for these objects from the nearest bright stars.
+
+**Catalogue credit:** the extended catalogue is derived from [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `src/data/catalog.json` is shared under the same licence.
 
 ### Updating the curated data
 
@@ -234,7 +247,7 @@ src/
   state/AppContext.tsx                settings, location, weather, forecast, log, sync
   tabs/                               Tonight · Events · Sky Map · Logbook · Progress
   components/                         gauge, 14-night strip, hourly timeline, sky dome, banners…
-  data/events.json, stars.ts, meteorShowers.ts
+  data/events.json, catalog.json (OpenNGC subset), stars.ts, meteorShowers.ts
 scripts/patch-android.mjs, scripts/make-ota.mjs
 .github/workflows/build-and-ota.yml
 ```
@@ -252,3 +265,23 @@ scripts/patch-android.mjs, scripts/make-ota.mjs
   - your coordinates to Open-Meteo, for the forecast;
   - a read of the database JSON;
   - a read of the update manifest.
+
+---
+
+## 6. Credits & licences
+
+- **Ephemerides:** [astronomy-engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT).
+- **Weather:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- **Extended deep-sky catalogue** (`src/data/catalog.json`): derived from [OpenNGC](https://github.com/mattiaverga/OpenNGC) by Mattia Verga, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The derived file is shared under the same licence.
+- **Star field, guide-star positions and constellation figures** (`src/data/sky.json`, `src/data/stars.ts`): derived from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn. Its star data comes from the XHIP catalogue (Anderson & Francis 2012), and its figures follow the IAU constellation charts. Licence:
+
+  > Copyright (c) 2015, Olaf Frohn. All rights reserved.
+  >
+  > Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+  >
+  > 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+  > 2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+  > 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+  >
+  > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+- **Meteor showers:** the International Meteor Organization working list.

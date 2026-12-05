@@ -29,7 +29,7 @@ export function LocationSheet({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <Sheet open={open} onClose={onClose} title="Observing location">
-      <ul className="flex flex-col gap-2">
+      <ul className="stagger stagger-fast flex flex-col gap-2">
         {locations.map((l) => (
           <li key={l.id} className="flex items-center gap-2">
             <button
@@ -38,9 +38,9 @@ export function LocationSheet({ open, onClose }: { open: boolean; onClose: () =>
                 setLocation(l.id)
                 onClose()
               }}
-              className={cx('flex min-h-14 flex-1 items-center gap-3 rounded-xl border px-3 text-left', l.id === location.id ? 'border-accent bg-surface-2' : 'border-line')}
+              className={cx('flex min-h-14 flex-1 items-center gap-3 rounded-xl border px-3 text-left transition active:scale-[0.98]', l.id === location.id ? 'border-accent bg-surface-2' : 'border-line')}
             >
-              <span className="flex h-6 w-6 items-center justify-center">{l.id === location.id && <Check size={18} className="text-accent" />}</span>
+              <span className="flex h-6 w-6 items-center justify-center">{l.id === location.id && <Check size={18} className="anim-pop text-accent" />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{l.name}</span>
                 <span className="tabular block text-xs text-muted">

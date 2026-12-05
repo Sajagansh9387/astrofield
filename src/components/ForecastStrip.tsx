@@ -17,7 +17,7 @@ export function ForecastStrip() {
   }, [selectedKey])
 
   return (
-    <div ref={ref} className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1">
+    <div ref={ref} className="stagger stagger-fast no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pt-2 pb-2">
       {forecast.map((n) => {
         const noon = keyNoon(n.key, tz)
         const c = SCORE_CLASSES[n.label]
@@ -28,12 +28,15 @@ export function ForecastStrip() {
             type="button"
             aria-pressed={active}
             onClick={() => setSelectedKey(n.key)}
-            className={cx('relative flex w-[92px] shrink-0 snap-center flex-col items-center gap-1 rounded-2xl border px-2 py-2.5', active ? 'border-accent bg-surface-2' : 'border-line bg-surface')}
+            className={cx(
+              'relative flex w-[92px] shrink-0 snap-center flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 transition-[transform,background-color,border-color,box-shadow] duration-300 active:scale-95',
+              active ? '-translate-y-1 border-accent bg-surface-2 shadow-lg shadow-black/40' : 'border-line bg-surface',
+            )}
           >
-            {n.key === bestKey && <span className="absolute -top-2 rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">BEST</span>}
+            {n.key === bestKey && <span className="anim-glow absolute -top-2 rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">BEST</span>}
             <span className="text-xs font-semibold text-muted">{n.key === tonight ? 'Tonight' : fmtDate(noon, tz, 'weekday')}</span>
             <span className="text-[11px] text-faint">{fmtDate(noon, tz)}</span>
-            <span className="tabular text-2xl font-bold leading-none">{n.score}</span>
+            <span key={n.score} className="anim-fade-in tabular text-2xl font-bold leading-none">{n.score}</span>
             <span className={cx('flex items-center gap-1 text-[11px] font-semibold', c.text)}>
               <span className={cx('h-1.5 w-1.5 rounded-full', c.bg)} aria-hidden />
               {n.label}

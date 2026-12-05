@@ -74,7 +74,7 @@ export interface RankContext {
 const MIN = 60000
 const STEP = 15 * MIN
 const GEAR_GAIN: Record<Gear, number> = { naked: 0, binoculars: 3.0, telescope: 5.5 }
-const DIFFUSE = new Set(['Galaxy', 'Emission Nebula', 'Reflection Nebula', 'Supernova Remnant', 'Star Cloud'])
+const DIFFUSE = new Set(['Galaxy', 'Galaxy Pair', 'Galaxy Trio', 'Galaxy Group', 'Nebula', 'Emission Nebula', 'Reflection Nebula', 'Supernova Remnant', 'Dark Nebula', 'Star Cloud'])
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 function effectiveMag(o: DeepSkyObject, alt: number): number {
@@ -206,11 +206,39 @@ function dsoLooks(o: DeepSkyObject, bortle: number): Record<Gear, string> {
         telescope: o.sizeArcmin > 60 ? 'Too big for most eyepieces — use your lowest power or binoculars.' : 'A rich field of stars; look for coloured members and star chains.',
       }
     case 'Galaxy':
+    case 'Galaxy Pair':
+    case 'Galaxy Trio':
+    case 'Galaxy Group':
       return {
         naked: naked('An elongated faint glow — use averted vision.'),
         binoculars: o.mag < 7.5 ? 'An oval smudge with a brighter core.' : 'At best a tiny faint smudge — needs dark skies.',
         telescope: o.mag < 8.5 ? 'An oval glow with a bright core; dark skies reveal dust lanes or spiral structure at 50–100×.' : 'A faint, small oval glow — darker skies make a huge difference.',
       }
+    case 'Cluster with Nebula':
+      return {
+        naked: naked('A hazy knot of light, sometimes with a few stars showing.'),
+        binoculars: 'A small group of stars wrapped in a soft glow.',
+        telescope: 'Low power shows the cluster stars; a UHC filter brings out the surrounding nebula.',
+      }
+    case 'Dark Nebula':
+      return o.mag < 6
+        ? {
+            naked: nakedOk ? 'A dark hole in the Milky Way where the stars seem to vanish.' : 'Needs a dark sky where the Milky Way is bright enough to show a gap.',
+            binoculars: 'Sweep across it: the star fields thin out dramatically inside the dark cloud.',
+            telescope: 'Too large for a telescope — binoculars or the naked eye show it best.',
+          }
+        : {
+            naked: 'Not visible to the naked eye.',
+            binoculars: 'Not visible in binoculars.',
+            telescope: 'A dark notch against a faint glowing backdrop — needs a large aperture, a dark sky and often an H-beta filter.',
+          }
+    case 'Asterism':
+      return {
+        naked: naked('A small star pattern.'),
+        binoculars: 'A distinctive little pattern of stars — binoculars usually frame it best.',
+        telescope: 'Use your lowest power; at high magnification the pattern falls apart.',
+      }
+    case 'Nebula':
     case 'Emission Nebula':
     case 'Reflection Nebula':
     case 'Supernova Remnant':

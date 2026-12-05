@@ -20,14 +20,38 @@ export interface DomeStar {
   mag: number
 }
 
+export interface DomePoint {
+  alt: number
+  az: number
+}
+
+export interface DomeConstellation extends DomePoint {
+  name: string
+  rank: number
+}
+
 interface Props {
   objects: DomeObject[]
+  /** Named guide stars (labels for the brightest, twinkle) */
   stars: DomeStar[]
-  lines: [DomeStar, DomeStar][]
+  /** Full star field to mag ~5 (once loaded) */
+  field?: (DomePoint & { mag: number })[]
+  /** Constellation figure polylines */
+  figures?: DomePoint[][]
+  constellations?: DomeConstellation[]
   facing: number
   selectedId: string | null
   onSelect: (id: string) => void
 }
+
+/** Star-field brightness classes: [faintest magnitude, dot diameter, opacity] */
+const STAR_CLASSES: [number, number, number][] = [
+  [1.5, 3.4, 1],
+  [2.5, 2.5, 0.95],
+  [3.5, 1.8, 0.85],
+  [4.25, 1.3, 0.7],
+  [9, 0.95, 0.55],
+]
 
 const SIZE = 360
 const C = SIZE / 2
@@ -40,19 +64,20 @@ function project(alt: number, az: number, facing: number): [number, number] {
   return [C + r * Math.sin(a), C + r * Math.cos(a)]
 }
 
+type LabelStyle = 'object' | 'star' | 'constellation'
+
 interface Label {
   key: string
   text: string
   x: number
   y: number
-  anchor: 'start' | 'end'
+  anchor: 'start' | 'end' | 'middle'
   size: number
-  bold: boolean
-  muted: boolean
+  style: LabelStyle
 }
 
 /** Greedy label placement: highest priority first, four candidate offsets, skip if no room. */
-function layoutLabels(cands: { key: string; text: string; x: number; y: number; size: number; bold: boolean; muted: boolean; force: boolean }[]): Label[] {
+function layoutLabels(cands: { key: string; text: string; x: number; y: number; size: number; style: LabelStyle; force: boolean }[]): Label[] {
   const boxes: [number, number, number, number][] = []
   const out: Label[] = []
   const offsets: [number, number, 'start' | 'end'][] = [
@@ -62,30 +87,64 @@ function layoutLabels(cands: { key: string; text: string; x: number; y: number; 
     [-8, 11, 'end'],
   ]
   for (const c of cands) {
-    const w = c.text.length * c.size * 0.58
+    const w = c.text.length * c.size * (c.style === 'constellation' ? 0.72 : 0.58)
     let placed = false
-    for (const [dx, dy, anchor] of offsets) {
+    // Constellation names sit centred on their position; everything else is offset from its marker.
+    for (const [dx, dy, anchor] of c.style === 'constellation' ? ([[w / 2, c.size / 2, 'middle']] as const) : offsets) {
       const x0 = anchor === 'start' ? c.x + dx : c.x + dx - w
+      const tx = anchor === 'middle' ? c.x : c.x + dx
       const y1 = c.y + dy + 2
       const box: [number, number, number, number] = [x0 - 1, y1 - c.size, x0 + w + 1, y1]
       const inside = box[0] >= 0 && box[2] <= SIZE && box[1] >= 0 && box[3] <= SIZE
       const clash = boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])
       if (inside && (!clash || c.force)) {
         boxes.push(box)
-        out.push({ key: c.key, text: c.text, x: c.x + dx, y: c.y + dy, anchor, size: c.size, bold: c.bold, muted: c.muted })
+        out.push({ key: c.key, text: c.text, x: tx, y: c.y + dy, anchor, size: c.size, style: c.style })
         placed = true
         break
       }
     }
-    if (!placed && c.force) out.push({ key: c.key, text: c.text, x: c.x + 8, y: c.y - 6, anchor: 'start', size: c.size, bold: c.bold, muted: c.muted })
+    if (!placed && c.force) out.push({ key: c.key, text: c.text, x: c.x + 8, y: c.y - 6, anchor: 'start', size: c.size, style: c.style })
   }
   return out
 }
 
-export function SkyDome({ objects: allObjects, stars: allStars, lines: allLines, facing, selectedId, onSelect }: Props) {
+export function SkyDome({ objects: allObjects, stars: allStars, field, figures, constellations, facing, selectedId, onSelect }: Props) {
   const objects = allObjects.filter((o) => o.alt > -0.5)
-  const stars = allStars.filter((s) => s.alt > 0)
-  const lines = allLines.filter(([a, b]) => a.alt > 0 && b.alt > 0)
+  // With the full field loaded, guide-star circles are only needed for the brightest (they twinkle).
+  const stars = allStars.filter((s) => s.alt > 0 && (!field || s.mag < 1.6))
+
+  // The star field and figures are drawn facing north and turned as one group, so turning to face
+  // another direction is a cheap transform rather than re-projecting a few thousand points.
+  const fieldPaths = useMemo(() => {
+    if (!field) return null
+    const d = STAR_CLASSES.map(() => [] as string[])
+    for (const s of field) {
+      if (s.alt <= 0) continue
+      const [x, y] = project(s.alt, s.az, 0)
+      d[STAR_CLASSES.findIndex(([lim]) => s.mag <= lim)].push(`M${x.toFixed(1)} ${y.toFixed(1)}h0`)
+    }
+    return d.map((parts) => parts.join(''))
+  }, [field])
+  const figurePath = useMemo(() => {
+    if (!figures) return null
+    let d = ''
+    for (const poly of figures) {
+      let pen = false
+      for (const p of poly) {
+        // Points a little below the horizon keep lines running to the rim; the clip path trims them.
+        if (p.alt < -25) {
+          pen = false
+          continue
+        }
+        const [x, y] = project(p.alt, p.az, 0)
+        d += `${pen ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+        pen = true
+      }
+    }
+    return d
+  }, [figures])
+
   const labels = useMemo(() => {
     const cands = [
       ...objects
@@ -93,17 +152,23 @@ export function SkyDome({ objects: allObjects, stars: allStars, lines: allLines,
         .map((o) => {
           const [x, y] = project(o.alt, o.az, facing)
           const sel = o.id === selectedId
-          return { key: o.id, text: o.label, x, y, size: sel ? 11 : 9.5, bold: true, muted: false, force: sel, pr: sel ? -1 : o.priority }
+          return { key: o.id, text: o.label, x, y, size: sel ? 11 : 9.5, style: 'object' as const, force: sel, pr: sel ? -1 : o.priority }
         }),
       ...stars
         .filter((s) => s.mag < 0.9)
         .map((s) => {
           const [x, y] = project(s.alt, s.az, facing)
-          return { key: `star-${s.name}`, text: s.name, x, y, size: 7.5, bold: false, muted: true, force: false, pr: 100 + s.mag }
+          return { key: `star-${s.name}`, text: s.name, x, y, size: 7.5, style: 'star' as const, force: false, pr: 100 + s.mag }
+        }),
+      ...(constellations ?? [])
+        .filter((c) => c.alt > 8)
+        .map((c) => {
+          const [x, y] = project(c.alt, c.az, facing)
+          return { key: `con-${c.name}-${c.rank}-${Math.round(c.az)}`, text: c.name.toUpperCase(), x, y, size: 6.5, style: 'constellation' as const, force: false, pr: 200 + c.rank }
         }),
     ].sort((a, b) => a.pr - b.pr)
     return layoutLabels(cands)
-  }, [objects, stars, facing, selectedId])
+  }, [objects, stars, constellations, facing, selectedId])
   const cardinals = [
     { az: 0, l: 'N' },
     { az: 45, l: 'NE' },
@@ -115,7 +180,7 @@ export function SkyDome({ objects: allObjects, stars: allStars, lines: allLines,
     { az: 315, l: 'NW' },
   ]
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto w-full max-w-[480px] touch-manipulation select-none" role="img" aria-label="Sky dome: zenith at centre, horizon at the edge">
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="anim-fade-in mx-auto w-full max-w-[480px] touch-manipulation select-none" role="img" aria-label="Sky dome: zenith at centre, horizon at the edge">
       <defs>
         <radialGradient id="skyg" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="var(--c-sky-1)" />
@@ -150,16 +215,35 @@ export function SkyDome({ objects: allObjects, stars: allStars, lines: allLines,
         90°
       </text>
 
-      {lines.map(([a, b], i) => {
-        const [x1, y1] = project(a.alt, a.az, facing)
-        const [x2, y2] = project(b.alt, b.az, facing)
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--c-star)" strokeWidth={0.6} opacity={0.35} />
-      })}
-      {stars.map((s) => {
+      <clipPath id="dome-clip">
+        <circle cx={C} cy={C} r={R} />
+      </clipPath>
+      <g clipPath="url(#dome-clip)" pointerEvents="none">
+        <g transform={`rotate(${facing.toFixed(2)} ${C} ${C})`}>
+          {figurePath && <path d={figurePath} fill="none" stroke="var(--c-star)" strokeWidth={0.7} strokeLinejoin="round" opacity={0.3} className="anim-fade-in" />}
+          {fieldPaths && (
+            <g className="anim-fade-in" stroke="var(--c-star)" strokeLinecap="round">
+              {fieldPaths.map((d, i) => (d ? <path key={i} d={d} strokeWidth={STAR_CLASSES[i][1]} opacity={STAR_CLASSES[i][2]} /> : null))}
+            </g>
+          )}
+        </g>
+      </g>
+      {stars.map((s, i) => {
         const [x, y] = project(s.alt, s.az, facing)
         const r = Math.max(0.7, 2.8 - s.mag * 0.7)
+        // The brightest stars twinkle gently, each on its own rhythm.
+        const twinkle = s.mag < 1.6
         return (
-          <circle key={s.name} cx={x} cy={y} r={r} fill="var(--c-star)" opacity={0.9} />
+          <circle
+            key={s.name}
+            cx={x}
+            cy={y}
+            r={r}
+            fill="var(--c-star)"
+            opacity={0.9}
+            className={twinkle ? 'twinkle' : undefined}
+            style={twinkle ? ({ '--tw': `${2.4 + (i % 5) * 0.6}s`, '--td': `${(i * 0.37) % 2.5}s` } as React.CSSProperties) : undefined}
+          />
         )
       })}
 
@@ -183,17 +267,28 @@ export function SkyDome({ objects: allObjects, stars: allStars, lines: allLines,
                 ))}
               </g>
             )}
-            {sel && <circle cx={x} cy={y} r={13} fill="none" stroke="var(--c-accent)" strokeWidth={2} />}
+            {sel && (
+              <>
+                <circle key={`sel-${o.id}`} cx={x} cy={y} r={13} fill="none" stroke="var(--c-accent)" strokeWidth={2} className="anim-pop" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+                <circle cx={x} cy={y} r={13} fill="none" stroke="var(--c-accent)" strokeWidth={1.5} className="ring-pulse" />
+              </>
+            )}
             <circle cx={x} cy={y} r={16} fill="transparent" />
           </g>
         )
       })}
       <g pointerEvents="none">
-        {labels.map((l) => (
-          <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={l.size} fontWeight={l.bold ? 650 : 400} fill={l.muted ? 'var(--c-muted)' : 'var(--c-text)'} stroke="var(--c-bg)" strokeWidth={l.muted ? 2 : 3} paintOrder="stroke">
-            {l.text}
-          </text>
-        ))}
+        {labels.map((l) =>
+          l.style === 'constellation' ? (
+            <text key={l.key} x={l.x} y={l.y} textAnchor="middle" fontSize={l.size} letterSpacing={0.8} fill="var(--c-faint)" opacity={0.9}>
+              {l.text}
+            </text>
+          ) : (
+            <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={l.size} fontWeight={l.style === 'object' ? 650 : 400} fill={l.style === 'star' ? 'var(--c-muted)' : 'var(--c-text)'} stroke="var(--c-bg)" strokeWidth={l.style === 'star' ? 2 : 3} paintOrder="stroke">
+              {l.text}
+            </text>
+          ),
+        )}
       </g>
     </svg>
   )

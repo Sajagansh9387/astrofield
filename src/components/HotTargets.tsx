@@ -1,4 +1,4 @@
-import { ArrowUp, Check, Clock, Compass, Flame, Map, Moon, Plus } from 'lucide-react'
+import { ArrowUp, Check, ChevronDown, Clock, Compass, Flame, Map, Moon, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { RankedTarget } from '../lib/targets'
 import { useApp } from '../state/AppContext'
@@ -18,7 +18,7 @@ export function HotTargets({ hot }: { hot: RankedTarget[] }) {
   }
   const [first, ...rest] = hot
   return (
-    <section className="flex flex-col gap-3">
+    <section className="stagger flex flex-col gap-3">
       <h2 className="flex items-center gap-2 px-1 text-[15px] font-semibold">
         <Flame size={18} className="text-accent" /> Tonight's hot thing to observe
       </h2>
@@ -33,11 +33,18 @@ export function HotTargets({ hot }: { hot: RankedTarget[] }) {
 function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: number; defaultOpen?: boolean }) {
   const { gear, fmt, setTab, setSkyFocus, quickLog, log, selectedKey, location } = useApp()
   const [open, setOpen] = useState(defaultOpen)
+  // Details are rendered on first open and then kept, so closing can animate.
+  const [rendered, setRendered] = useState(defaultOpen)
   const spotted = log.some((e) => e.date === selectedKey && e.location === location.name && e.targets_spotted.includes(t.id === 'Moon' ? 'Moon' : t.id))
   const gears: Gear[] = [gear, ...(['naked', 'binoculars', 'telescope'] as Gear[]).filter((g) => g !== gear)]
   return (
     <article className={cx('rounded-2xl border bg-surface', rank === 1 ? 'border-accent' : 'border-line')}>
-      <button type="button" className="flex w-full items-start gap-3 p-4 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="flex w-full items-start gap-3 p-4 text-left" onClick={() => {
+          setRendered(true)
+          setOpen(!open)
+        }}
+        aria-expanded={open}
+      >
         <span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-bold', rank === 1 ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink')}>#{rank}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold leading-tight">{t.name}</span>
@@ -51,6 +58,7 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
         <span className="text-right">
           <span className="tabular block text-xl font-bold leading-none">{t.score}</span>
           <span className="text-[10px] uppercase tracking-wide text-muted">score</span>
+          <ChevronDown size={16} className={cx('mt-1 ml-auto block text-muted transition-transform duration-300', open && 'rotate-180')} aria-hidden />
         </span>
       </button>
       <div className="grid grid-cols-4 gap-1 border-t border-line px-2 py-2 text-center">
@@ -59,7 +67,9 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
         <Fact icon={<ArrowUp size={14} />} label="Altitude" value={`${Math.round(t.peakAlt)}° up`} />
         <Fact icon={<Moon size={14} />} label="From Moon" value={t.kind === 'moon' ? '—' : t.moonSep != null ? `${Math.round(t.moonSep)}°` : t.moonUpAtPeak ? 'Moon up' : 'Moon down'} />
       </div>
-      {open && (
+      <div className="expander" data-open={open} aria-hidden={!open}>
+        <div>
+        {rendered && (
         <div className="flex flex-col gap-4 border-t border-line p-4">
           <div className="flex flex-wrap gap-1.5">
             {t.reasons.map((r) => (
@@ -82,7 +92,7 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
           </div>
           <div>
             <h3 className="mb-2 text-sm font-semibold">How to find it</h3>
-            <ol className="flex flex-col gap-2">
+            <ol className="stagger stagger-fast flex flex-col gap-2">
               {t.steps.map((s, i) => (
                 <li key={i} className="flex gap-2 text-sm leading-snug">
                   <span className="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-accent">{i + 1}</span>
@@ -107,12 +117,14 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
               <Map size={18} /> Sky map
             </Button>
             <Button className="flex-1" variant={spotted ? 'soft' : 'solid'} onClick={() => quickLog(t.id === 'Moon' ? 'Moon' : t.id)} disabled={spotted}>
-              {spotted ? <Check size={18} /> : <Plus size={18} />}
+              {spotted ? <Check size={18} className="anim-pop" /> : <Plus size={18} />}
               {spotted ? 'Logged' : 'Spotted it'}
             </Button>
           </div>
         </div>
-      )}
+        )}
+        </div>
+      </div>
     </article>
   )
 }

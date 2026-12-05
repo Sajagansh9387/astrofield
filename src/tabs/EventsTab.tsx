@@ -93,7 +93,7 @@ export function EventsTab() {
   const years = Array.from({ length: 2050 - Math.max(2027, thisYear + 1) + 1 }, (_, i) => Math.max(2027, thisYear + 1) + i)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger flex flex-col gap-4">
       <Card>
         <div className="flex items-center gap-3">
           <Database size={20} className="shrink-0 text-accent" />
@@ -176,7 +176,7 @@ export function EventsTab() {
         </Card>
       ) : (
         groups.map((g) => (
-          <section key={g.label} className="flex flex-col gap-2">
+          <section key={g.label} className="stagger stagger-fast flex flex-col gap-2">
             <h3 className="sticky top-0 z-10 bg-bg px-1 py-1 text-xs font-semibold uppercase tracking-wider text-muted">{g.label}</h3>
             {g.items.map((e) => (
               <EventCard key={e.id} e={e} />
@@ -194,7 +194,7 @@ function EventCard({ e }: { e: SkyEvent }) {
   const ongoing = e.activeFrom != null && e.activeTo != null && now >= e.activeFrom && now <= e.activeTo && Math.abs(e.time - now) > 3600000
   return (
     <article className={cx('rounded-2xl border bg-surface', e.highlight ? 'border-accent' : 'border-line')}>
-      <button type="button" className="flex w-full gap-3 p-3 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="flex w-full gap-3 p-3 text-left transition-transform duration-150 active:scale-[0.985]" onClick={() => setOpen(!open)} aria-expanded={open}>
         <div className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-surface-2 py-1.5">
           <span className="text-[10px] uppercase text-muted">{fmtDate(e.time, tz, 'weekday')}</span>
           <span className="tabular text-xl font-bold leading-none">{zonedParts(e.time, tz).day}</span>
@@ -209,7 +209,12 @@ function EventCard({ e }: { e: SkyEvent }) {
             </h4>
             <span className="flex shrink-0 flex-col items-end gap-1">
               <span className="tabular rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-muted">{fmtCountdown(e.time, now)}</span>
-              {ongoing && <span className="rounded-full border border-accent px-2 py-0.5 text-[10px] font-semibold text-accent">Active now</span>}
+              {ongoing && (
+                <span className="flex items-center gap-1 rounded-full border border-accent px-2 py-0.5 text-[10px] font-semibold text-accent">
+                  <span className="animate-pulse-soft h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                  Active now
+                </span>
+              )}
             </span>
           </div>
           <p className="tabular mt-0.5 flex items-center gap-1 text-xs text-muted">
@@ -223,7 +228,7 @@ function EventCard({ e }: { e: SkyEvent }) {
         </div>
       </button>
       {open && e.link && (
-        <div className="px-3 pb-3">
+        <div className="anim-fade-up px-3 pb-3">
           <Button size="sm" onClick={() => void openExternal(e.link as string)}>
             <ExternalLink size={14} /> More info
           </Button>

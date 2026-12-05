@@ -91,6 +91,8 @@ export interface DeepSkyObject {
   catalog: 'Messier' | 'NGC/IC' | string
   alias?: string
   hop?: string
+  /** Caldwell catalogue number(s), when the object is in Patrick Moore's Caldwell list */
+  caldwell?: number[]
 }
 
 export type DataEventCategory = 'comet' | 'mission' | 'deepsky' | 'eclipse' | 'meteor' | 'conjunction' | 'moon' | 'season' | 'other'

@@ -30,9 +30,24 @@ export function LogbookTab() {
   const suggestions = useMemo(() => {
     const q = targetInput.trim().toLowerCase()
     if (!q) return []
+    const qId = q.replace(/\s+/g, '')
     const pool = ['Moon', ...PLANETS, ...db.deepSky.map((o) => o.id)]
     const names = new Map(db.deepSky.map((o) => [o.id, o.name]))
-    return pool.filter((id) => id.toLowerCase().startsWith(q) || (names.get(id) ?? '').toLowerCase().includes(q)).slice(0, 8).map((id) => ({ id, name: names.get(id) }))
+    const caldwell = new Map(db.deepSky.filter((o) => o.caldwell).map((o) => [o.id, o.caldwell!.map((n) => `c${n}`)]))
+    // Exact id first, then ids starting with the text, then name / Caldwell-number matches.
+    const rank = (id: string) => {
+      const l = id.toLowerCase()
+      if (l === qId || caldwell.get(id)?.includes(qId)) return 0
+      if (l.startsWith(qId)) return 1
+      if ((names.get(id) ?? '').toLowerCase().includes(q)) return 2
+      return caldwell.get(id)?.some((c) => c.startsWith(qId)) ? 3 : 9
+    }
+    return pool
+      .map((id) => ({ id, r: rank(id) }))
+      .filter((x) => x.r < 9)
+      .sort((a, b) => a.r - b.r || a.id.length - b.id.length)
+      .slice(0, 8)
+      .map(({ id }) => ({ id, name: names.get(id) }))
   }, [targetInput, db.deepSky])
 
   const addTarget = (t: string) => {
@@ -73,7 +88,7 @@ export function LogbookTab() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger flex flex-col gap-4">
       {!formOpen ? (
         <Button size="lg" variant="solid" onClick={() => { setDraft(blank()); setFormOpen(true) }}>
           <Plus size={20} /> New log entry
@@ -109,7 +124,7 @@ export function LogbookTab() {
               Targets spotted
               <div className="flex flex-wrap gap-1.5">
                 {draft.targets_spotted.map((t) => (
-                  <button key={t} type="button" className="flex min-h-9 items-center gap-1 rounded-full border border-accent px-3 text-sm text-ink" onClick={() => setDraft({ ...draft, targets_spotted: draft.targets_spotted.filter((x) => x !== t) })}>
+                  <button key={t} type="button" className="anim-pop flex min-h-9 items-center gap-1 rounded-full border border-accent px-3 text-sm text-ink" onClick={() => setDraft({ ...draft, targets_spotted: draft.targets_spotted.filter((x) => x !== t) })}>
                     {t} <X size={14} />
                   </button>
                 ))}
@@ -173,13 +188,13 @@ export function LogbookTab() {
           </Button>
         </div>
         {msg && (
-          <p className="mt-2 text-xs text-muted" role="status">
+          <p key={msg} className="anim-fade-up mt-2 text-xs text-muted" role="status">
             {msg}
           </p>
         )}
       </Card>
 
-      <section className="flex flex-col gap-2">
+      <section className="stagger stagger-fast flex flex-col gap-2">
         <h2 className="px-1 text-[15px] font-semibold">
           {log.length} {log.length === 1 ? 'entry' : 'entries'}
         </h2>

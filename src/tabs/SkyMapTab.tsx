@@ -1,9 +1,11 @@
 import * as A from 'astronomy-engine'
 import { ChevronDown, Clock, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { SkyDome, type DomeObject, type DomeStar } from '../components/SkyDome'
+import { SkyDome, type DomeConstellation, type DomeObject, type DomePoint, type DomeStar } from '../components/SkyDome'
+import { useAnimatedAngle } from '../lib/motion'
 import { Button, Card, Chip, Segmented, cx } from '../components/ui'
-import { ASTERISMS } from '../data/stars'
+import { CONSTELLATION_NAMES } from '../data/stars'
+import { loadSky, type SkyData } from '../lib/sky'
 import { BODY, PLANETS, altAz, bodyPosition, bodyRiseTransitSet, fixedRiseTransitSet, fmtDirection, lstHours, makeObserver, moonState, type PlanetName, type RiseTransitSet } from '../lib/astro'
 import type { RankedTarget } from '../lib/targets'
 import { fmtDate, keyNoon } from '../lib/time'
@@ -12,7 +14,28 @@ import { useTargets } from '../state/useTargets'
 
 type Facing = 'N' | 'E' | 'S' | 'W'
 const FACING_AZ: Record<Facing, number> = { N: 0, E: 90, S: 180, W: 270 }
-type ListFilter = 'all' | 'planets' | 'messier' | 'ngc' | 'up'
+type ListFilter = 'all' | 'planets' | 'messier' | 'caldwell' | 'ngc' | 'up'
+type TypeFilter = 'any' | 'galaxy' | 'cluster' | 'nebula' | 'planetary'
+const PAGE = 40
+
+const TYPE_FILTERS: [TypeFilter, string][] = [
+  ['any', 'Any type'],
+  ['galaxy', 'Galaxies'],
+  ['cluster', 'Clusters'],
+  ['nebula', 'Nebulae'],
+  ['planetary', 'Planetaries'],
+]
+
+function typeGroup(type: string): TypeFilter {
+  if (type.startsWith('Galaxy')) return 'galaxy'
+  if (type === 'Planetary Nebula') return 'planetary'
+  if (type.includes('Cluster') || type === 'Asterism' || type === 'Star Cloud' || type === 'Double Star') return 'cluster'
+  if (type.includes('Nebula') || type === 'Supernova Remnant') return 'nebula'
+  return 'any'
+}
+
+/** "M31" → 31, so the Messier list can be shown in catalogue order. */
+const messierNo = (id: string) => Number(/^M(\d+)$/.exec(id)?.[1] ?? 999)
 
 interface Entry {
   id: string
@@ -24,16 +47,33 @@ interface Entry {
   dec?: number
   hop?: string
   catalog?: string
+  caldwell?: number[]
+  /** lower-case text the search box matches against */
+  search: string
 }
 
 export function SkyMapTab() {
   const { selectedNight: night, location, tz, fmt, db, skyFocus, setSkyFocus, now, quickLog } = useApp()
   const targets = useTargets(night)
   const [facing, setFacing] = useState<Facing>(location.lat >= 0 ? 'S' : 'N')
+  // Turning to face another direction rotates the dome smoothly instead of jumping.
+  const facingAz = useAnimatedAngle(FACING_AZ[facing], 500)
   const [selected, setSelected] = useState<string | null>(skyFocus)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<ListFilter>('all')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('any')
+  const [limit, setLimit] = useState(PAGE)
   const [showAll, setShowAll] = useState(false)
+  const [showFigures, setShowFigures] = useState(true)
+  // Full star field + constellation figures, loaded in the background.
+  const [sky, setSky] = useState<SkyData | null>(null)
+  useEffect(() => {
+    let alive = true
+    void loadSky().then((d) => alive && setSky(d))
+    return () => {
+      alive = false
+    }
+  }, [])
   const [expanded, setExpanded] = useState<string | null>(null)
 
   const start = night?.sunset ?? night?.darkStart ?? now
@@ -56,9 +96,25 @@ export function SkyMapTab() {
 
   const entries: Entry[] = useMemo(
     () => [
-      ...PLANETS.map((p) => ({ id: p, label: p, type: 'Planet', mag: null, kind: 'planet' as const })),
-      { id: 'Moon', label: 'The Moon', type: 'Moon', mag: -12, kind: 'moon' as const },
-      ...db.deepSky.map((o) => ({ id: o.id, label: o.name !== o.id ? `${o.id} · ${o.name}` : o.id, type: o.type, mag: o.mag, kind: 'dso' as const, ra: o.ra, dec: o.dec, hop: o.hop, catalog: o.catalog })),
+      ...PLANETS.map((p) => ({ id: p, label: p, type: 'Planet', mag: null, kind: 'planet' as const, search: `${p} planet`.toLowerCase() })),
+      { id: 'Moon', label: 'The Moon', type: 'Moon', mag: -12, kind: 'moon' as const, search: 'the moon' },
+      ...db.deepSky.map((o) => {
+        const label = o.name !== o.id ? `${o.id} · ${o.name}` : o.id
+        const cald = o.caldwell?.map((n) => `c${n} caldwell ${n}`).join(' ') ?? ''
+        return {
+          id: o.id,
+          label,
+          type: o.type,
+          mag: o.mag,
+          kind: 'dso' as const,
+          ra: o.ra,
+          dec: o.dec,
+          hop: o.hop,
+          catalog: o.catalog,
+          caldwell: o.caldwell,
+          search: `${label} ${o.alias ?? ''} ${cald} ${o.type} ${o.con} ${CONSTELLATION_NAMES[o.con] ?? ''}`.toLowerCase(),
+        }
+      }),
     ],
     [db.deepSky],
   )
@@ -83,28 +139,36 @@ export function SkyMapTab() {
     return targets.grid.stars.map((s) => ({ name: s.name, mag: s.mag, ...altAz(s.ra, s.dec, location.lat, lst) }))
   }, [t, targets, location.lat, location.lon])
 
-  const lines = useMemo(() => {
-    const byName = new Map(stars.map((s) => [s.name, s]))
-    const out: [DomeStar, DomeStar][] = []
-    for (const segs of Object.values(ASTERISMS)) {
-      for (const [a, b] of segs) {
-        const sa = byName.get(a)
-        const sb = byName.get(b)
-        if (sa && sb && sa.alt > -2 && sb.alt > -2) out.push([sa, sb])
-      }
+  // Precess the star field and figures to tonight's equinox once per night; only alt/az changes as you scrub.
+  const skyEq = useMemo(() => {
+    if (!sky || !targets) return null
+    const p = targets.grid.precess
+    return {
+      stars: sky.stars.map((s) => ({ ...p(s.ra, s.dec), mag: s.mag })),
+      figures: sky.figures.map((f) => f.points.map((pt) => p(pt.ra, pt.dec))),
+      labels: sky.labels.map((l) => ({ ...p(l.ra, l.dec), name: l.name, rank: l.rank })),
     }
-    return out
-  }, [stars])
+  }, [sky, targets])
+  const skyNow = useMemo(() => {
+    if (!skyEq) return null
+    const lst = lstHours(t, location.lon)
+    const field = skyEq.stars.map((s) => ({ ...altAz(s.ra, s.dec, location.lat, lst), mag: s.mag }))
+    const figures: DomePoint[][] = skyEq.figures.map((poly) => poly.map((pt) => altAz(pt.ra, pt.dec, location.lat, lst)))
+    const constellations: DomeConstellation[] = skyEq.labels.map((l) => ({ ...altAz(l.ra, l.dec, location.lat, lst), name: l.name, rank: l.rank }))
+    return { field, figures, constellations }
+  }, [skyEq, t, location.lat, location.lon])
 
   const domeObjects: DomeObject[] = useMemo(() => {
     if (!targets) return []
     const ranking = targets.all.filter((x) => x.kind === 'dso' && x.score > 0).slice(0, 18).map((x) => x.id)
     const topDso = new Set(ranking)
+    // "Everything in reach": every object your gear can show tonight (not all ~900 catalogue entries).
+    const inReach = (id: string) => (ranked.get(id)?.score ?? 0) > 0
     const out: DomeObject[] = []
     for (const e of entries) {
       const p = positions.get(e.id)
       if (!p || p.alt < 0) continue
-      if (e.kind === 'dso' && !showAll && !topDso.has(e.id) && e.id !== selected) continue
+      if (e.kind === 'dso' && !topDso.has(e.id) && e.id !== selected && !(showAll && inReach(e.id))) continue
       const mag = e.kind === 'planet' ? (ranked.get(e.id)?.mag ?? 3) : e.mag
       const rankIdx = ranking.indexOf(e.id)
       out.push({
@@ -131,17 +195,45 @@ export function SkyMapTab() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return entries
-      .filter((e) => (filter === 'planets' ? e.kind !== 'dso' : filter === 'messier' ? e.catalog === 'Messier' : filter === 'ngc' ? e.kind === 'dso' && e.catalog !== 'Messier' : filter === 'up' ? (positions.get(e.id)?.alt ?? -1) > 10 : true))
-      .filter((e) => !q || e.label.toLowerCase().includes(q) || e.type.toLowerCase().includes(q) || e.id.toLowerCase() === q)
-  }, [entries, filter, query, positions])
+    const qId = q.replace(/\s+/g, '')
+    // "C41" / "Caldwell 41" look up a Caldwell number rather than matching "NGC4103" by substring.
+    const cm = /^(?:c|caldwell)\s*(\d{1,3})$/.exec(q)
+    const caldwellQ = cm ? Number(cm[1]) : null
+    const list = entries
+      .filter((e) =>
+        filter === 'planets'
+          ? e.kind !== 'dso'
+          : filter === 'messier'
+            ? e.catalog === 'Messier'
+            : filter === 'caldwell'
+              ? !!e.caldwell?.length
+              : filter === 'ngc'
+                ? e.kind === 'dso' && e.catalog !== 'Messier'
+                : filter === 'up'
+                  ? (positions.get(e.id)?.alt ?? -1) > 10
+                  : true,
+      )
+      .filter((e) => typeFilter === 'any' || (e.kind === 'dso' && typeGroup(e.type) === typeFilter))
+      .filter((e) => !q || (caldwellQ != null ? e.caldwell?.includes(caldwellQ) || e.id.toLowerCase() === qId : e.search.includes(q) || e.id.toLowerCase() === qId))
+    // Planets & Moon first, then what's best tonight; catalogue order for the Messier / Caldwell lists.
+    const score = (e: Entry) => ranked.get(e.id)?.score ?? 0
+    const order = (e: Entry) =>
+      filter === 'messier' ? messierNo(e.id) : filter === 'caldwell' ? (e.caldwell?.[0] ?? 999) : e.kind === 'dso' ? 1000 - score(e) : e.kind === 'moon' ? 0 : 1
+    return list
+      .map((e, i) => ({ e, i, exact: q !== '' && e.id.toLowerCase() === qId }))
+      .sort((a, b) => Number(b.exact) - Number(a.exact) || order(a.e) - order(b.e) || (a.e.mag ?? 99) - (b.e.mag ?? 99) || a.i - b.i)
+      .map((x) => x.e)
+  }, [entries, filter, typeFilter, query, positions, ranked])
+
+  // Start from the first page again whenever the list changes.
+  useEffect(() => setLimit(PAGE), [filter, typeFilter, query])
 
   if (!night || !targets) return <Card>Preparing sky map…</Card>
   const moon = moonState(t)
   const steps = 10 * 60000
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger flex flex-col gap-4">
       <Card className="p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div>
@@ -165,7 +257,13 @@ export function SkyMapTab() {
           <span>Sunrise {fmt(end)}</span>
         </div>
         <div className="mt-2">
-          <SkyDome objects={domeObjects} stars={stars} lines={lines} facing={FACING_AZ[facing]} selectedId={selected} onSelect={(id) => setSelected(id === selected ? null : id)} />
+          <SkyDome
+            objects={domeObjects}
+            stars={stars}
+            field={skyNow?.field}
+            figures={showFigures ? skyNow?.figures : undefined}
+            constellations={showFigures ? skyNow?.constellations : undefined}
+            facing={facingAz} selectedId={selected} onSelect={(id) => setSelected(id === selected ? null : id)} />
         </div>
         <div className="mt-2 flex items-center gap-2">
           <span className="text-xs text-muted">Facing</span>
@@ -178,9 +276,14 @@ export function SkyMapTab() {
             <span>✳ meteor radiant</span>
             <span>Moon {Math.round(moon.illum * 100)}%</span>
           </span>
-          <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" className="h-5 w-5" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> all objects
-          </label>
+          <span className="flex flex-wrap gap-x-4">
+            <label className="flex min-h-9 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5" checked={showFigures} onChange={(e) => setShowFigures(e.target.checked)} /> constellations
+            </label>
+            <label className="flex min-h-9 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} /> everything in reach
+            </label>
+          </span>
         </div>
       </Card>
 
@@ -194,15 +297,16 @@ export function SkyMapTab() {
       )}
 
       <Card title="Target explorer" icon={<Search size={18} className="text-accent" />}>
-        <input className="mb-3 min-h-12 w-full px-3" placeholder="Search M31, Jupiter, nebula…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
+        <input className="mb-3 min-h-12 w-full px-3" type="search" placeholder="Search M31, C41, Cygnus, nebula…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4">
           {(
             [
               ['all', 'All'],
               ['up', `Up at ${fmt(t)}`],
               ['planets', 'Planets & Moon'],
               ['messier', 'Messier'],
-              ['ngc', 'NGC / showpieces'],
+              ['caldwell', 'Caldwell'],
+              ['ngc', 'NGC / IC & more'],
             ] as [ListFilter, string][]
           ).map(([f, l]) => (
             <Chip key={f} active={filter === f} onClick={() => setFilter(f)}>
@@ -210,8 +314,20 @@ export function SkyMapTab() {
             </Chip>
           ))}
         </div>
-        <ul className="flex flex-col divide-y divide-line">
-          {filtered.map((e) => {
+        {filter !== 'planets' && (
+          <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
+            {TYPE_FILTERS.map(([f, l]) => (
+              <Chip key={f} active={typeFilter === f} onClick={() => setTypeFilter(f)}>
+                {l}
+              </Chip>
+            ))}
+          </div>
+        )}
+        <p className="tabular mb-1 text-xs text-muted" aria-live="polite">
+          {filtered.length === 0 ? 'Nothing matches.' : `${Math.min(limit, filtered.length)} of ${filtered.length} · ${filter === 'messier' ? 'catalogue order' : filter === 'caldwell' ? 'Caldwell order' : 'best tonight first'}`}
+        </p>
+        <ul key={`${filter}|${typeFilter}`} className="stagger stagger-fast flex flex-col divide-y divide-line">
+          {filtered.slice(0, limit).map((e) => {
             const p = positions.get(e.id)
             const r = ranked.get(e.id)
             const isOpen = expanded === e.id
@@ -222,6 +338,7 @@ export function SkyMapTab() {
                     <span className="block truncate font-medium">{e.label}</span>
                     <span className="block text-xs text-muted">
                       {e.type}
+                      {e.caldwell && !/^C\d/.test(e.id) ? ` · C${e.caldwell.join(' & C')}` : ''}
                       {e.mag != null && e.kind === 'dso' ? ` · mag ${e.mag}` : ''}
                       {r && r.score > 0 ? ` · score ${r.score}` : ''}
                     </span>
@@ -229,10 +346,10 @@ export function SkyMapTab() {
                   <span className={cx('tabular text-right text-xs', p && p.alt > 10 ? 'text-ink' : 'text-faint')}>
                     {p ? (p.alt > 0 ? `${Math.round(p.alt)}° ${fmtDirection(p.az).split(' ')[0]}` : 'below') : '—'}
                   </span>
-                  <ChevronDown size={16} className={cx('text-muted transition', isOpen && 'rotate-180')} />
+                  <ChevronDown size={16} className={cx('shrink-0 text-muted transition-transform duration-300', isOpen && 'rotate-180')} />
                 </button>
                 {isOpen && (
-                  <div className="pb-3">
+                  <div className="anim-fade-up pb-3">
                     <SelectedDetails entry={e} ranked={r} alt={p?.alt} az={p?.az} t={t} />
                     <Button size="sm" className="mt-2" onClick={() => setSelected(e.id)}>
                       Show on map
@@ -243,6 +360,11 @@ export function SkyMapTab() {
             )
           })}
         </ul>
+        {filtered.length > limit && (
+          <Button className="mt-3 w-full" onClick={() => setLimit((n) => n + PAGE * 2)}>
+            Show more ({filtered.length - limit} left)
+          </Button>
+        )}
       </Card>
     </div>
   )

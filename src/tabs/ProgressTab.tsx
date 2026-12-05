@@ -5,6 +5,7 @@ import { Button, Card, Segmented, Stat, cx } from '../components/ui'
 import { applyWebUpdate, checkForUpdates, defaultManifestUrl, openExternal, releasesPageUrl, resetToBuiltInBundle } from '../services/appUpdater'
 import { defaultRemoteDbUrl } from '../services/eventDatabase'
 import { loadHistory } from '../services/weatherForecastService'
+import { CountUp, useMounted } from '../lib/motion'
 import { fmtAgo } from '../lib/time'
 import { useApp } from '../state/AppContext'
 
@@ -23,6 +24,10 @@ export function ProgressTab() {
       m.set(o.id.toLowerCase(), o.id)
       m.set(o.name.toLowerCase(), o.id)
       if (o.alias) m.set(o.alias.toLowerCase(), o.id)
+      for (const n of o.caldwell ?? []) {
+        m.set(`c${n}`, o.id)
+        m.set(`caldwell ${n}`, o.id)
+      }
     }
     return (s: string) => m.get(s.trim().toLowerCase()) ?? m.get(s.trim().toLowerCase().replace(/^m\s+/, 'm')) ?? s.trim()
   }, [db.deepSky])
@@ -36,8 +41,17 @@ export function ProgressTab() {
     const past = Object.entries(hist).filter(([k]) => k < tonight)
     const clear = past.filter(([, h]) => h.score >= 65).length
     const avgLogged = log.length ? Math.round(log.reduce((s, e) => s + e.sky_score, 0) / log.length) : null
-    return { nights: nights.size, objects: objects.size, loggedMessier, allMessier, tracked: past.length, clear, avgLogged }
-  }, [log, resolver, settings.manualMessier, tonight])
+    const byId = new Map(db.deepSky.map((o) => [o.id, o]))
+    const caldwell = new Set([...objects].flatMap((id) => byId.get(id)?.caldwell ?? []))
+    const kinds = { galaxies: 0, clusters: 0, nebulae: 0 }
+    for (const id of objects) {
+      const type = byId.get(id)?.type ?? ''
+      if (type.startsWith('Galaxy')) kinds.galaxies++
+      else if (type.includes('Cluster') || type === 'Asterism' || type === 'Star Cloud') kinds.clusters++
+      else if (type.includes('Nebula') || type === 'Supernova Remnant') kinds.nebulae++
+    }
+    return { nights: nights.size, objects: objects.size, loggedMessier, allMessier, caldwell: caldwell.size, kinds, tracked: past.length, clear, avgLogged }
+  }, [log, resolver, settings.manualMessier, tonight, db.deepSky])
 
   const toggleManual = (id: string) => {
     if (stats.loggedMessier.has(id)) return
@@ -64,24 +78,34 @@ export function ProgressTab() {
   }
 
   const pct = Math.round((stats.allMessier.size / 110) * 100)
+  const mounted = useMounted()
   const hitRate = stats.tracked ? Math.round((stats.clear / stats.tracked) * 100) : null
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger flex flex-col gap-4">
       <Card title="Astronomy progress" icon={<Trophy size={18} className="text-accent" />}>
-        <div className="grid grid-cols-2 gap-2">
-          <Stat label="Nights observed" value={stats.nights} />
-          <Stat label="Unique objects" value={stats.objects} />
-          <Stat label="Messier objects" value={`${stats.allMessier.size} / 110`} sub={`${pct}% complete`} />
-          <Stat label="Clear-sky hit rate" value={hitRate != null ? `${hitRate}%` : '—'} sub={stats.tracked ? `${stats.clear} of ${stats.tracked} tracked nights scored Good+` : 'builds up as forecasts are tracked'} />
-          <Stat label="Avg logged sky score" value={stats.avgLogged ?? '—'} />
-          <Stat label="Log entries" value={log.length} />
+        <div className="stagger stagger-fast grid grid-cols-2 gap-2">
+          <Stat label="Nights observed" value={<CountUp value={stats.nights} />} />
+          <Stat label="Unique objects" value={<CountUp value={stats.objects} />} />
+          <Stat label="Messier objects" value={<><CountUp value={stats.allMessier.size} /> / 110</>} sub={`${pct}% complete`} />
+          <Stat label="Clear-sky hit rate" value={hitRate != null ? <><CountUp value={hitRate} />%</> : '—'} sub={stats.tracked ? `${stats.clear} of ${stats.tracked} tracked nights scored Good+` : 'builds up as forecasts are tracked'} />
+          <Stat label="Avg logged sky score" value={stats.avgLogged != null ? <CountUp value={stats.avgLogged} /> : '—'} />
+          <Stat label="Caldwell objects" value={<><CountUp value={stats.caldwell} /> / 109</>} sub="Patrick Moore’s list of the best non-Messier sights" />
+          <Stat label="Log entries" value={<CountUp value={log.length} />} />
+          <Stat
+            label="Galaxies · clusters · nebulae"
+            value={
+              <>
+                <CountUp value={stats.kinds.galaxies} /> · <CountUp value={stats.kinds.clusters} /> · <CountUp value={stats.kinds.nebulae} />
+              </>
+            }
+          />
         </div>
       </Card>
 
       <Card title="Messier checklist" icon={<Sparkles size={18} className="text-accent" />}>
         <div className="mb-3 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={stats.allMessier.size} aria-valuemin={0} aria-valuemax={110} aria-label="Messier progress">
-          <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+          <div className="h-full origin-left rounded-full bg-accent transition-[width] duration-1000" style={{ width: mounted ? `${pct}%` : '0%', transitionTimingFunction: 'var(--ease-out)' }} />
         </div>
         <p className="mb-3 text-xs text-muted">Filled tiles come from your logbook; tap any other tile to tick it off manually.</p>
         <div className="grid grid-cols-8 gap-1 sm:grid-cols-10">
@@ -94,7 +118,10 @@ export function ProgressTab() {
                 type="button"
                 onClick={() => toggleManual(id)}
                 aria-pressed={logged || manual}
-                className={cx('tabular flex h-10 items-center justify-center rounded-lg border text-[11px] font-semibold', logged ? 'border-accent bg-accent text-accent-ink' : manual ? 'border-accent text-accent' : 'border-line text-faint')}
+                className={cx(
+                  'tabular flex h-10 items-center justify-center rounded-lg border text-[11px] font-semibold transition-[background-color,color,border-color,transform] duration-300 active:scale-90',
+                  logged ? 'border-accent bg-accent text-accent-ink' : manual ? 'anim-pop border-accent text-accent' : 'border-line text-faint',
+                )}
               >
                 {id.slice(1)}
               </button>
@@ -107,7 +134,11 @@ export function ProgressTab() {
         <Button size="lg" variant="solid" className="w-full" onClick={() => void checkAll()} disabled={checking}>
           <RefreshCw size={18} className={cx(checking && 'animate-spin')} /> Check for App & Data Updates
         </Button>
-        {checkMsg && <p className="mt-2 text-sm text-muted" role="status">{checkMsg}</p>}
+        {checkMsg && (
+          <p key={checkMsg} className="anim-fade-up mt-2 text-sm text-muted" role="status">
+            {checkMsg}
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           {(u.webUpdate === 'ready' || u.webUpdate === 'available-web') && (
             <Button variant="solid" onClick={() => void applyWebUpdate()}>
@@ -181,7 +212,7 @@ export function ProgressTab() {
             <Segmented<'24' | '12'> className="w-40" value={settings.hour12 ? '12' : '24'} onChange={(v) => updateSettings({ hour12: v === '12' })} options={[{ value: '24', label: '24 h' }, { value: '12', label: '12 h' }]} />
           </div>
           <p className="text-xs leading-relaxed text-faint">
-            Weather: Open-Meteo (free, no key) · Ephemerides: astronomy-engine, computed offline on your device · Everything you log stays in this device’s storage until you export it.
+            Weather: Open-Meteo (free, no key) · Ephemerides: astronomy-engine, computed offline on your device · Deep-sky catalogue: {db.deepSky.length} objects, extended from OpenNGC by Mattia Verga (CC BY-SA 4.0) · Star field & constellation figures: d3-celestial © 2015 Olaf Frohn (BSD-3-Clause; full notice in the project README) · Meteor showers: IMO working list · Everything you log stays in this device’s storage until you export it.
           </p>
         </div>
       </Card>

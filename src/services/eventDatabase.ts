@@ -13,7 +13,7 @@ import * as A from 'astronomy-engine'
 import bundledJson from '../data/events.json'
 import { METEOR_SHOWERS } from '../data/meteorShowers'
 import type { DataEvent, DeepSkyObject, EventCategory, EventDb, ObsLocation, SkyEvent, Verdict } from '../types'
-import { BODY, NAKED_EYE_PLANETS, type PlanetName, bodyPosition, fmtDirection, makeObserver, makePrecessor, altAz, lstHours, planetDisk, sunAltitude, toTime } from '../lib/astro'
+import { BODY, NAKED_EYE_PLANETS, R2D, type PlanetName, bodyPosition, fmtDirection, makeObserver, makePrecessor, altAz, lstHours, planetDisk, sunAltitude, toTime } from '../lib/astro'
 import { getJson, isOnline } from '../lib/http'
 import { moonInterference, moonLimitPenalty, nakedEyeLimit, showerPeakTime } from '../lib/meteors'
 import { KEYS, load, save } from '../lib/storage'
@@ -97,6 +97,7 @@ export function validateDb(raw: unknown): EventDb {
       catalog: typeof o.catalog === 'string' ? o.catalog : 'NGC/IC',
       alias: typeof o.alias === 'string' ? o.alias : undefined,
       hop: typeof o.hop === 'string' ? o.hop : undefined,
+      caldwell: Array.isArray(o.caldwell) && o.caldwell.every(isNum) ? (o.caldwell as number[]) : undefined,
     })
   }
   if (cleanEvents.length === 0 && cleanDso.length === 0) throw new Error('No events or deep-sky objects found')
@@ -417,6 +418,17 @@ function bestViewing(names: (PlanetName | 'Moon')[], obs: A.Observer, t: number,
   }
 }
 
+/** Bright stars and clusters near the ecliptic that the Moon and planets regularly pass (J2000). */
+const ECLIPTIC_TARGETS: { name: string; ra: number; dec: number; mag: number; cluster?: number }[] = [
+  { name: 'Aldebaran', ra: 4.59867, dec: 16.5092, mag: 0.9 },
+  { name: 'Regulus', ra: 10.13953, dec: 11.9672, mag: 1.4 },
+  { name: 'Spica', ra: 13.41989, dec: -11.1614, mag: 1.0 },
+  { name: 'Antares', ra: 16.49011, dec: -26.4319, mag: 1.0 },
+  { name: 'the Pleiades', ra: 3.7914, dec: 24.105, mag: 1.6, cluster: 0.9 },
+  { name: 'the Beehive Cluster', ra: 8.67, dec: 19.67, mag: 3.7, cluster: 0.8 },
+]
+const starVec = (ra: number, dec: number) => A.VectorFromSphere(new A.Spherical(dec, ra * 15, 1), toTime(Date.UTC(2000, 0, 1, 12)))
+
 function conjunctions(ctx: EngineContext, obs: A.Observer, start: number, end: number): SkyEvent[] {
   const out: SkyEvent[] = []
   const planets = NAKED_EYE_PLANETS
@@ -456,6 +468,77 @@ function conjunctions(ctx: EngineContext, obs: A.Observer, start: number, end: n
       }
     }
   }
+  // Planet passing a bright ecliptic star or cluster.
+  for (const p of planets) {
+    const vp = vecs.get(p) as A.Vector[]
+    for (const st of ECLIPTIC_TARGETS) {
+      const sv = starVec(st.ra, st.dec)
+      const limit = st.cluster ? 1.2 : p === 'Mercury' ? 1 : 1.5
+      const seps = days.map((_, k) => A.AngleBetween(vp[k], sv))
+      for (let k = 1; k < days.length - 1; k++) {
+        if (!(seps[k] <= seps[k - 1] && seps[k] < seps[k + 1] && seps[k] < limit + 0.5)) continue
+        const t = goldenMin((x) => A.AngleBetween(geo(p, x), sv), days[k - 1], days[k + 1], 30)
+        const sep = A.AngleBetween(geo(p, t), sv)
+        if (sep >= limit || t < start || t >= end) continue
+        const elong = A.AngleFromSun(BODY[p], toTime(t))
+        if (elong < 15) continue
+        const v = bestViewing([p], obs, t, ctx)
+        const inside = st.cluster && sep < st.cluster * 0.6
+        out.push({
+          id: `conj-${p}-${st.name.replace(/\W+/g, '')}-${Math.round(t / HOUR)}`,
+          title: inside ? `${p} crosses ${st.name}` : `${p} near ${st.name.replace(/^the /, '')} (${sep.toFixed(1)}°)`,
+          category: 'conjunction',
+          time: t,
+          description: st.cluster
+            ? `${p} passes ${sep.toFixed(1)}° from the centre of ${st.name}${inside ? ', right among its stars' : ''}. Binoculars show the planet as a bright interloper in the cluster — a lovely sight and an easy photo.`
+            : `${p} passes ${sep.toFixed(1)}° from ${st.name} (mag ${st.mag.toFixed(1)}). Compare their colours and brightness; ${sep < 0.6 ? 'they share a low-power telescope field' : 'both fit in a binocular field'}.`,
+          verdict: v.verdict,
+          verdictDetail: v.detail,
+          source: 'computed',
+          highlight: (sep < 0.5 && (p === 'Venus' || p === 'Jupiter' || p === 'Mars')) || !!inside,
+        })
+      }
+    }
+  }
+
+  // Stationary points: where a planet's motion against the stars reverses (retrograde loops).
+  for (const p of ['Venus', 'Mars', 'Jupiter', 'Saturn'] as PlanetName[]) {
+    const vp = vecs.get(p) as A.Vector[]
+    const lon = vp.map((v) => A.Ecliptic(v).elon)
+    const rate = (k: number) => ((((lon[k + 1] - lon[k]) % 360) + 540) % 360) - 180
+    for (let k = 1; k < days.length - 2; k++) {
+      const r0 = rate(k - 1)
+      const r1 = rate(k)
+      if (Math.sign(r0) === Math.sign(r1) || r0 === 0) continue
+      const turnsRetro = r0 > 0
+      // Refine: bisect on the sign of the longitude rate.
+      const rateAt = (t: number) => ((((A.Ecliptic(geo(p, t + 6 * HOUR)).elon - A.Ecliptic(geo(p, t - 6 * HOUR)).elon) % 360) + 540) % 360) - 180
+      let a = days[k - 1]
+      let b = days[k + 1]
+      for (let i = 0; i < 24; i++) {
+        const m = (a + b) / 2
+        if (Math.sign(rateAt(m)) === Math.sign(r0)) a = m
+        else b = m
+      }
+      const t = (a + b) / 2
+      if (t < start || t >= end) continue
+      const elong = A.AngleFromSun(BODY[p], toTime(t))
+      const v = elong < 15 ? { verdict: 'Below Horizon' as Verdict, detail: 'Too close to the Sun to observe' } : bestViewing([p], obs, t, ctx)
+      out.push({
+        id: `station-${p}-${Math.round(t / DAY)}`,
+        title: `${p} stationary — ${turnsRetro ? 'retrograde begins' : 'retrograde ends'}`,
+        category: 'conjunction',
+        time: t,
+        description: turnsRetro
+          ? `${p} stops its usual eastward drift against the stars and starts moving backwards (westward) as Earth ${p === 'Venus' ? 'and Venus line up' : 'catches up with it'}. Sketch or photograph its position against nearby stars each week to trace the retrograde loop.`
+          : `${p} ends its retrograde loop and resumes its normal eastward motion against the stars. For a few days it barely moves — a good time to compare it with nearby stars.`,
+        verdict: v.verdict,
+        verdictDetail: v.detail,
+        source: 'computed',
+      })
+    }
+  }
+
   // Moon–planet: 3-hourly sampling against interpolated planet vectors.
   const step = 3 * HOUR
   const moonTimes: number[] = []
@@ -492,6 +575,104 @@ function conjunctions(ctx: EngineContext, obs: A.Observer, start: number, end: n
           highlight: sep < 1 && (p === 'Venus' || p === 'Jupiter' || p === 'Saturn' || p === 'Mars'),
         })
       }
+    }
+  }
+
+  // Moon passing bright ecliptic stars and clusters, worked out for this observer (the Moon's parallax
+  // shifts it by up to a degree), including occultations with their disappearance/reappearance times.
+  const moonAt = (t: number) => {
+    // Quadratic interpolation of the 3-hourly geocentric Moon vectors (error ≪ 1″ of arc).
+    const f = (t - moonTimes[0]) / step
+    const k = Math.max(1, Math.min(moonTimes.length - 2, Math.round(f)))
+    const u = f - k
+    const [a, b, c] = [moonV[k - 1], moonV[k], moonV[k + 1]]
+    const q = (x0: number, x1: number, x2: number) => x1 + u * ((x2 - x0) / 2) + u * u * ((x2 - 2 * x1 + x0) / 2)
+    const time = toTime(t)
+    const o = A.ObserverVector(time, obs, false)
+    return new A.Vector(q(a.x, b.x, c.x) - o.x, q(a.y, b.y, c.y) - o.y, q(a.z, b.z, c.z) - o.z, time)
+  }
+  const KM_PER_AU = 1.495978707e8
+  const moonRadiusDeg = (v: A.Vector) => Math.asin(1737.4 / (v.Length() * KM_PER_AU)) * R2D
+  const moonAltAz = (t: number, v: A.Vector) => {
+    const eq = A.EquatorFromVector(v)
+    return altAz(eq.ra, eq.dec, ctx.loc.lat, lstHours(t, ctx.loc.lon))
+  }
+  for (const st of ECLIPTIC_TARGETS) {
+    const sv = starVec(st.ra, st.dec)
+    const geoSeps = moonTimes.map((_, k) => A.AngleBetween(moonV[k], sv))
+    for (let k = 1; k < moonTimes.length - 1; k++) {
+      // Parallax moves the Moon by ≤ 1°, so geocentric passes wider than this can't come close for anyone.
+      if (!(geoSeps[k] <= geoSeps[k - 1] && geoSeps[k] < geoSeps[k + 1] && geoSeps[k] < (st.cluster ?? 0) + 2.6)) continue
+      const sepAtT = (t: number) => A.AngleBetween(moonAt(t), sv)
+      // The observer's minimum can be up to ~2 h from the geocentric one.
+      const tMin = goldenMin(sepAtT, moonTimes[k] - 4 * HOUR, moonTimes[k] + 4 * HOUR, 32)
+      if (tMin < start || tMin >= end) continue
+      const vMin = moonAt(tMin)
+      const minSep = A.AngleBetween(vMin, sv)
+      const radius = moonRadiusDeg(vMin)
+      const illum = Math.round(A.Illumination(A.Body.Moon, toTime(tMin)).phase_fraction * 100)
+      const waxing = A.MoonPhase(toTime(tMin)) < 180
+      const pretty = st.name.replace(/^the /, '')
+      const occults = !st.cluster && minSep < radius
+      if (occults) {
+        // Disappearance and reappearance: where the separation crosses the Moon's radius.
+        const cross = (a: number, b: number) => {
+          for (let i = 0; i < 26; i++) {
+            const m = (a + b) / 2
+            if ((sepAtT(m) < radius) === (sepAtT(a) < radius)) a = m
+            else b = m
+          }
+          return (a + b) / 2
+        }
+        const tIn = cross(tMin - 2 * HOUR, tMin)
+        const tOut = cross(tMin, tMin + 2 * HOUR)
+        const altIn = moonAltAz(tIn, moonAt(tIn))
+        const altOut = moonAltAz(tOut, moonAt(tOut))
+        if (altIn.alt < 2 && altOut.alt < 2) continue // happens while the Moon is down here
+        const seenAt = altIn.alt >= 2 ? tIn : tOut
+        const dark = sunAltitude(obs, seenAt) < -6
+        const seenAlt = Math.max(altIn.alt, altOut.alt)
+        const part = (label: string, t: number, alt: number) => (alt >= 2 ? `${label} ~${ft(ctx, t)} (${Math.round(alt)}° up)` : `${label} with the Moon below your horizon`)
+        out.push({
+          id: `occ-Moon-${pretty.replace(/\W+/g, '')}-${Math.round(tMin / HOUR)}`,
+          title: `Moon occults ${pretty}`,
+          category: 'conjunction',
+          time: tMin,
+          description: `The ${illum}%-lit Moon passes in front of ${st.name}, hiding it for ${Math.max(1, Math.round((tOut - tIn) / MIN))} minutes as seen from ${ctx.loc.name}. ${waxing ? 'It vanishes at the Moon’s dark edge — the star simply switches off.' : 'It reappears at the Moon’s dark edge — watch for it to pop back suddenly.'} Binoculars or a small telescope make the moment easy to catch.${dark ? '' : ' This happens in daylight or twilight, so you will need a telescope.'}`,
+          verdict: seenAlt < 12 ? 'Low Horizon' : 'Visible',
+          verdictDetail: `${part('Disappears', tIn, altIn.alt)} · ${part('reappears', tOut, altOut.alt)}${dark ? '' : ' · in daylight or twilight'}`,
+          source: 'computed',
+          highlight: true,
+        })
+        continue
+      }
+      // Close pass: the best moment you can actually see it (Moon up, Sun well down) within ±4 h.
+      let best: { t: number; sep: number; alt: number; az: number } | null = null
+      const limit = st.cluster ? st.cluster + 0.6 : 1.5
+      if (minSep > limit) continue
+      for (let t = tMin - 4 * HOUR; t <= tMin + 4 * HOUR; t += 20 * MIN) {
+        const v = moonAt(t)
+        const sep = A.AngleBetween(v, sv)
+        if (sep > limit || (best && sep >= best.sep)) continue
+        const h = moonAltAz(t, v)
+        if (h.alt < 8 || sunAltitude(obs, t) > -8) continue
+        best = { t, sep, alt: h.alt, az: h.az }
+      }
+      if (!best) continue
+      const over = st.cluster && best.sep < st.cluster
+      out.push({
+        id: `conj-Moon-${pretty.replace(/\W+/g, '')}-${Math.round(tMin / HOUR)}`,
+        title: over ? `Moon passes over ${st.name}` : `Moon near ${pretty} (${best.sep.toFixed(1)}°)`,
+        category: 'conjunction',
+        time: best.t,
+        description: over
+          ? `The ${illum}%-lit Moon drifts across ${st.name}, hiding some of its stars one by one. Watch with binoculars or a small telescope over an hour or two.`
+          : `The ${illum}%-lit Moon sits ${best.sep.toFixed(1)}° from ${st.name}${minSep < radius + 0.5 ? ` — from parts of Earth it is an occultation` : ''}. A pretty naked-eye pairing and an easy wide-angle photo.`,
+        verdict: altVerdict(best.alt, 15),
+        verdictDetail: `Closest as seen from here around ${ft(ctx, best.t)}, ${Math.round(best.alt)}° up in the ${fmtDirection(best.az)}`,
+        source: 'computed',
+        highlight: !!over,
+      })
     }
   }
   return out
@@ -576,7 +757,9 @@ function meteorPeaks(year: number, ctx: EngineContext, obs: A.Observer): SkyEven
       const m = bodyPosition(A.Body.Moon, obs, t)
       samples.push({ t, radAlt: r.alt, moonAlt: m.alt, ill: A.Illumination(A.Body.Moon, toTime(t)).phase_fraction })
     }
-    const [sy, ey] = sh.start <= sh.end ? [year, year] : [year - 1, year]
+    // Activity windows that span New Year: the peak falls either in the opening December or the closing January.
+    const peakMd = new Date(peak).toISOString().slice(5, 10)
+    const [sy, ey] = sh.start <= sh.end ? [year, year] : peakMd >= sh.start ? [year, year + 1] : [year - 1, year]
     const activeFrom = Date.UTC(sy, Number(sh.start.slice(0, 2)) - 1, Number(sh.start.slice(3)))
     const activeTo = Date.UTC(ey, Number(sh.end.slice(0, 2)) - 1, Number(sh.end.slice(3)), 23, 59)
     let verdict: Verdict = 'Below Horizon'
@@ -595,7 +778,7 @@ function meteorPeaks(year: number, ctx: EngineContext, obs: A.Observer): SkyEven
     }
     out.push({
       id: `meteor-${sh.id}-${year}`,
-      title: `${sh.name} Meteor Shower Peak`,
+      title: sh.zhr < 10 ? `${sh.name} Peak (minor shower)` : `${sh.name} Meteor Shower Peak`,
       category: 'meteor',
       time: peak,
       activeFrom,

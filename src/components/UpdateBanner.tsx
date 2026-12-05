@@ -20,7 +20,7 @@ export function UpdateBanner() {
     )
   }
   if (u.webUpdate === 'downloading') {
-    return <Banner icon={<RefreshCw size={18} className="animate-spin" />} text={`Downloading update… ${u.downloadProgress ?? 0}%`} />
+    return <Banner icon={<RefreshCw size={18} className="animate-spin" />} text={`Downloading update… ${u.downloadProgress ?? 0}%`} progress={u.downloadProgress ?? 0} />
   }
   if (u.webUpdate === 'ready' || u.webUpdate === 'available-web') {
     return (
@@ -53,10 +53,13 @@ export function UpdateBanner() {
   return null
 }
 
-function Banner({ icon, text, action, onClose }: { icon: React.ReactNode; text: string; action?: React.ReactNode; onClose?: () => void }) {
+function Banner({ icon, text, action, onClose, progress }: { icon: React.ReactNode; text: string; action?: React.ReactNode; onClose?: () => void; progress?: number }) {
   return (
-    <div className="mx-auto mt-2 w-full max-w-3xl px-3" role="status">
-      <div className="flex items-center gap-3 rounded-2xl border border-accent bg-surface-2 px-3 py-2 text-sm">
+    <div className="anim-banner-in mx-auto mt-2 w-full max-w-3xl px-3" role="status">
+      <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-accent bg-surface-2 px-3 py-2 text-sm">
+        {progress != null && (
+          <span className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-transform duration-300" style={{ transform: `scaleX(${progress / 100})` }} aria-hidden />
+        )}
         <span className="text-accent">{icon}</span>
         <p className="flex-1 leading-snug">{text}</p>
         {action}

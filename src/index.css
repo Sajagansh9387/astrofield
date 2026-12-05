@@ -194,3 +194,169 @@ input[type='checkbox']:checked::after {
 .animate-pulse-soft {
   animation: pulse-soft 1.6s ease-in-out infinite;
 }
+
+/* ── Motion ──────────────────────────────────────────────────────────────────
+   Entrance animations use fill-mode `backwards`: once finished they leave no transform behind,
+   so they never become a containing block for fixed-position descendants. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tab-from-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tab-from-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes sheet-out {
+  from { transform: translateY(var(--drag, 0px)); }
+  to { transform: translateY(100%); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.35; }
+}
+@keyframes ring-pulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-accent) 55%, transparent); }
+  50% { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--c-accent) 35%, transparent); }
+}
+@keyframes spin-in {
+  from { transform: rotate(-90deg) scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.anim-fade-up { animation: fade-up 0.5s var(--ease-out) backwards; }
+.anim-fade-in { animation: fade-in 0.35s ease-out backwards; }
+.anim-tab-right { animation: tab-from-right 0.34s var(--ease-out) backwards; }
+.anim-tab-left { animation: tab-from-left 0.34s var(--ease-out) backwards; }
+.anim-sheet-in { animation: sheet-in 0.36s var(--ease-out) backwards; }
+.anim-sheet-out { animation: sheet-out 0.22s ease-in forwards; }
+.anim-backdrop-in { animation: backdrop-in 0.3s ease-out backwards; }
+.anim-backdrop-out { animation: backdrop-out 0.22s ease-in forwards; }
+.anim-pop { animation: pop 0.45s var(--ease-spring) backwards; }
+.anim-banner-in { animation: banner-in 0.45s var(--ease-out) backwards; }
+.anim-spin-in { animation: spin-in 0.5s var(--ease-spring) backwards; }
+.anim-glow { animation: glow 2.4s ease-in-out infinite; }
+.twinkle { animation: twinkle var(--tw, 3.2s) ease-in-out var(--td, 0s) infinite; }
+.ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+/* Chart bars rise from their baseline in a quick left-to-right sweep (set --i per bar). */
+.bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow-y 0.6s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+
+/* Children enter one after another. Set --stagger-step on the container to change the pace. */
+.stagger > * {
+  animation: fade-up 0.5s var(--ease-out) backwards;
+  animation-delay: calc(var(--stagger-step, 60ms) * var(--n, 12));
+}
+.stagger > :nth-child(1) { --n: 0; }
+.stagger > :nth-child(2) { --n: 1; }
+.stagger > :nth-child(3) { --n: 2; }
+.stagger > :nth-child(4) { --n: 3; }
+.stagger > :nth-child(5) { --n: 4; }
+.stagger > :nth-child(6) { --n: 5; }
+.stagger > :nth-child(7) { --n: 6; }
+.stagger > :nth-child(8) { --n: 7; }
+.stagger > :nth-child(9) { --n: 8; }
+.stagger > :nth-child(10) { --n: 9; }
+.stagger > :nth-child(11) { --n: 10; }
+.stagger > :nth-child(12) { --n: 11; }
+.stagger > :nth-child(13) { --n: 12; }
+.stagger > :nth-child(14) { --n: 13; }
+.stagger > :nth-child(n + 15) { --n: 14; }
+.stagger-fast { --stagger-step: 32ms; }
+
+/* Loading placeholder */
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-border) 50%, var(--c-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Expand/collapse without measuring heights */
+.expander {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s var(--ease-out), opacity 0.25s ease-out;
+  opacity: 0;
+}
+.expander[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.expander > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Red-light toggle: circular reveal from the button (View Transitions API, where supported) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

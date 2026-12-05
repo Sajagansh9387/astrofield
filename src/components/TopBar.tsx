@@ -1,14 +1,17 @@
 import { Binoculars, ChevronDown, Eye, LocateFixed, MapPin, Minus, Plus, Telescope } from 'lucide-react'
 import { useState } from 'react'
+import { revealThemeChange } from '../lib/motion'
 import { useApp } from '../state/AppContext'
 import type { Gear } from '../types'
 import { Segmented, cx } from './ui'
 import { LocationSheet } from './LocationSheet'
 
-const GEAR_OPTIONS: { value: Gear; label: string; icon: React.ReactNode }[] = [
-  { value: 'naked', label: 'Eye', icon: <Eye size={16} /> },
-  { value: 'binoculars', label: 'Binos', icon: <Binoculars size={16} /> },
-  { value: 'telescope', label: 'Scope', icon: <Telescope size={16} /> },
+// On narrow phones (< 380 px) only the icons show; the text stays available to screen readers.
+const gearLabel = (t: string) => <span className="max-[379px]:sr-only">{t}</span>
+const GEAR_OPTIONS: { value: Gear; label: React.ReactNode; icon: React.ReactNode }[] = [
+  { value: 'naked', label: gearLabel('Eye'), icon: <Eye size={16} /> },
+  { value: 'binoculars', label: gearLabel('Binos'), icon: <Binoculars size={16} /> },
+  { value: 'telescope', label: gearLabel('Scope'), icon: <Telescope size={16} /> },
 ]
 
 /** Persistent field bar: location, GPS, gear, Bortle class and the red-light toggle. */
@@ -58,7 +61,14 @@ export function TopBar() {
           </button>
           <button
             type="button"
-            onClick={() => updateSettings({ redMode: !settings.redMode })}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              const next = !settings.redMode
+              revealThemeChange(r.left + r.width / 2, r.top + r.height / 2, () => {
+                document.documentElement.classList.toggle('theme-redlight', next)
+                updateSettings({ redMode: next })
+              })
+            }}
             aria-pressed={settings.redMode}
             aria-label="Red-light night mode"
             className={cx(
@@ -71,16 +81,16 @@ export function TopBar() {
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <Segmented<Gear> className="flex-1" value={settings.gear} options={GEAR_OPTIONS} onChange={(g) => updateSettings({ gear: g })} />
-          <div className="flex items-center rounded-xl border border-line bg-surface-2 p-1" aria-label="Bortle class">
-            <button type="button" className="flex h-10 w-9 items-center justify-center rounded-lg text-muted active:bg-surface" onClick={() => setBortle(bortle - 1)} aria-label="Darker sky (lower Bortle)">
+          <Segmented<Gear> className="min-w-0 flex-1" value={settings.gear} options={GEAR_OPTIONS} onChange={(g) => updateSettings({ gear: g })} />
+          <div className="flex shrink-0 items-center rounded-xl border border-line bg-surface-2 p-1" aria-label="Bortle class">
+            <button type="button" className="flex h-10 w-9 items-center justify-center rounded-lg text-muted transition active:scale-90 active:bg-surface max-[379px]:w-8" onClick={() => setBortle(bortle - 1)} aria-label="Darker sky (lower Bortle)">
               <Minus size={16} />
             </button>
-            <div className="w-12 text-center leading-none">
+            <div className="w-12 text-center leading-none max-[379px]:w-10">
               <div className="text-[10px] uppercase tracking-wide text-muted">Bortle</div>
               <div className="tabular text-lg font-bold">{bortle}</div>
             </div>
-            <button type="button" className="flex h-10 w-9 items-center justify-center rounded-lg text-muted active:bg-surface" onClick={() => setBortle(bortle + 1)} aria-label="Brighter sky (higher Bortle)">
+            <button type="button" className="flex h-10 w-9 items-center justify-center rounded-lg text-muted transition active:scale-90 active:bg-surface max-[379px]:w-8" onClick={() => setBortle(bortle + 1)} aria-label="Brighter sky (higher Bortle)">
               <Plus size={16} />
             </button>
           </div>

@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { ScoreLabel, Verdict } from '../types'
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
@@ -61,8 +62,17 @@ export function Chip({ active, children, onClick, className }: { active?: boolea
 }
 
 export function Segmented<T extends string>({ value, options, onChange, className }: { value: T; options: { value: T; label: ReactNode; icon?: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
+  const index = options.findIndex((o) => o.value === value)
   return (
-    <div role="radiogroup" className={cx('flex rounded-xl border border-line bg-surface-2 p-1', className)}>
+    <div role="radiogroup" className={cx('relative flex rounded-xl border border-line bg-surface-2 p-1', className)}>
+      {/* Pill that slides to the selected option */}
+      {index >= 0 && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg bg-accent transition-transform duration-300"
+          style={{ width: `calc((100% - 0.5rem) / ${options.length})`, transform: `translateX(${index * 100}%)`, transitionTimingFunction: 'var(--ease-out)' }}
+        />
+      )}
       {options.map((o) => (
         <button
           key={o.value}
@@ -71,8 +81,8 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium transition',
-            value === o.value ? 'bg-accent text-accent-ink' : 'text-muted',
+            'relative flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium transition-[color,transform] duration-300 active:scale-[0.96]',
+            value === o.value ? 'text-accent-ink' : 'text-muted',
           )}
         >
           {o.icon}
@@ -140,20 +150,103 @@ export function Stat({ label, value, sub }: { label: ReactNode; value: ReactNode
   )
 }
 
+/**
+ * Bottom sheet. Rendered into <body> through a portal: an ancestor with a transform or backdrop-filter
+ * (like the blurred top bar) would otherwise become its containing block and push it off-screen.
+ * Slides up/down, closes on backdrop tap, Escape, or a downward swipe on its handle.
+ */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
-  if (!open) return null
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="pb-safe max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <Button size="sm" variant="ghost" onClick={onClose} aria-label="Close">
-            Close
-          </Button>
+  const [mounted, setMounted] = useState(open)
+  const [closing, setClosing] = useState(false)
+  const [drag, setDrag] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const startY = useRef<number | null>(null)
+  const lastMove = useRef<{ y: number; t: number } | null>(null)
+  const velocity = useRef(0)
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true)
+      setClosing(false)
+      setDrag(0)
+      return
+    }
+    if (!mounted) return
+    setClosing(true)
+    const t = setTimeout(() => {
+      setMounted(false)
+      setClosing(false)
+      setDrag(0)
+    }, 230)
+    return () => clearTimeout(t)
+  }, [open])
+
+  useEffect(() => {
+    if (!mounted) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mounted, onClose])
+
+  if (!mounted) return null
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    startY.current = e.clientY
+    lastMove.current = { y: e.clientY, t: e.timeStamp }
+    velocity.current = 0
+    setDragging(true)
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  }
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (startY.current == null) return
+    const prev = lastMove.current
+    if (prev && e.timeStamp > prev.t) velocity.current = (e.clientY - prev.y) / (e.timeStamp - prev.t)
+    lastMove.current = { y: e.clientY, t: e.timeStamp }
+    setDrag(Math.max(0, e.clientY - startY.current))
+  }
+  const onPointerUp = () => {
+    if (startY.current == null) return
+    startY.current = null
+    setDragging(false)
+    if (drag > 110 || velocity.current > 0.8) onClose()
+    else setDrag(0)
+  }
+
+  return createPortal(
+    <div
+      className={cx('fixed inset-0 z-50 flex items-end justify-center bg-black/70', closing ? 'anim-backdrop-out' : 'anim-backdrop-in')}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={typeof title === 'string' ? title : undefined}
+    >
+      <div
+        className={cx(
+          'pb-safe flex w-full max-w-xl flex-col rounded-t-3xl border border-b-0 border-line bg-surface shadow-2xl',
+          closing ? 'anim-sheet-out' : 'anim-sheet-in',
+        )}
+        style={
+          {
+            maxHeight: 'calc(100dvh - var(--safe-top) - 12px)',
+            transform: drag ? `translateY(${drag}px)` : undefined,
+            transition: dragging ? 'none' : 'transform 0.25s var(--ease-out)',
+            '--drag': `${drag}px`,
+          } as React.CSSProperties
+        }
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 cursor-grab touch-none px-4 pt-3" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+          <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" aria-hidden />
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <Button size="sm" variant="ghost" onClick={onClose} onPointerDown={(e) => e.stopPropagation()} aria-label="Close">
+              Close
+            </Button>
+          </div>
         </div>
-        {children}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
