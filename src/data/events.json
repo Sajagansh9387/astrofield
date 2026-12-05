@@ -1,22 +1,9 @@
 {
  "schemaVersion": 1,
- "dataVersion": "2026.12.05",
- "updated": "2026-12-05T00:00:00Z",
+ "dataVersion": "2026.12.06",
+ "updated": "2026-12-06T00:00:00Z",
  "notes": "Bundled offline database. Edit this file on GitHub (main branch) and every installed copy of AstroField merges the changes on its next sync. RA in decimal hours (J2000), Dec in decimal degrees (J2000).",
  "events": [
-  {
-   "id": "apophis-2029",
-   "title": "Asteroid 99942 Apophis — historic close approach",
-   "category": "deepsky",
-   "date": "2029-04-13T21:46:00Z",
-   "dateConfidence": "exact",
-   "mag": 3.1,
-   "description": "The 340-m asteroid Apophis passes about 31,600 km above Earth’s surface — closer than geostationary satellites. It will shine near magnitude 3, visible to the naked eye as a moving star, best from Europe, Africa and western Asia. Use a live finder chart on the night.",
-   "gear": [
-    "naked",
-    "binoculars"
-   ]
-  },
   {
    "id": "comet-2p-encke-2027",
    "title": "Comet 2P/Encke perihelion",
@@ -37,6 +24,51 @@
    "date": "2027-08-12T00:00:00Z",
    "dateConfidence": "approximate",
    "description": "NASA’s Lucy spacecraft makes its first Jupiter-Trojan flyby (Eurybates and its moon Queta). Not visible from Earth — follow the mission imagery online."
+  },
+  {
+   "id": "mission-lucy-polymele",
+   "title": "Lucy flies past Trojan asteroid Polymele",
+   "category": "mission",
+   "date": "2027-09-15T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "Five weeks after Eurybates, NASA’s Lucy passes the small Trojan Polymele and its moon Shaun in Jupiter’s leading swarm. Not visible from Earth — follow the mission imagery online."
+  },
+  {
+   "id": "mission-lucy-leucus",
+   "title": "Lucy flies past Trojan asteroid Leucus",
+   "category": "mission",
+   "date": "2028-04-18T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "Lucy’s third Trojan target, the slowly rotating Leucus (a ‘day’ there lasts about 446 hours)."
+  },
+  {
+   "id": "mission-dragonfly-launch",
+   "title": "Dragonfly launch window opens",
+   "category": "mission",
+   "date": "2028-07-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "NASA’s Dragonfly rotorcraft is scheduled to leave Earth for Saturn’s moon Titan. Launch dates are subject to change."
+  },
+  {
+   "id": "mission-lucy-orus",
+   "title": "Lucy flies past Trojan asteroid Orus",
+   "category": "mission",
+   "date": "2028-11-11T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "Lucy’s last flyby in the leading Trojan swarm before it loops back past Earth toward the trailing swarm."
+  },
+  {
+   "id": "apophis-2029",
+   "title": "Asteroid 99942 Apophis — historic close approach",
+   "category": "deepsky",
+   "date": "2029-04-13T21:46:00Z",
+   "dateConfidence": "exact",
+   "mag": 3.1,
+   "description": "The 340-m asteroid Apophis passes about 31,600 km above Earth’s surface — closer than geostationary satellites. It will shine near magnitude 3, visible to the naked eye as a moving star, best from Europe, Africa and western Asia. Use a live finder chart on the night.",
+   "gear": [
+    "naked",
+    "binoculars"
+   ]
   },
   {
    "id": "mission-osiris-apex",
@@ -63,12 +95,41 @@
    "description": "NASA’s Europa Clipper enters orbit around Jupiter to study the ice-covered ocean moon Europa. Jupiter itself is a great telescope target — check the planet list."
   },
   {
+   "id": "comet-2p-encke-2030",
+   "title": "Comet 2P/Encke perihelion",
+   "category": "comet",
+   "date": "2030-05-28T00:00:00Z",
+   "dateConfidence": "approximate",
+   "mag": 7.5,
+   "description": "The next return of Comet Encke (3.3-year orbit, parent of the Taurid meteors). Usually a binocular/telescope object in twilight around perihelion. Date is approximate — Sync Now pulls a refined ephemeris when published.",
+   "gear": [
+    "binoculars",
+    "telescope"
+   ]
+  },
+  {
    "id": "mission-juice",
    "title": "ESA JUICE arrives at Jupiter",
    "category": "mission",
    "date": "2031-07-01T00:00:00Z",
    "dateConfidence": "approximate",
    "description": "ESA’s Jupiter Icy Moons Explorer begins its tour of Ganymede, Callisto and Europa. Mission timeline subject to change."
+  },
+  {
+   "id": "mission-hayabusa2-ky26",
+   "title": "Hayabusa2 reaches asteroid 1998 KY26",
+   "category": "mission",
+   "date": "2031-07-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "JAXA’s Hayabusa2 extended mission arrives at the small, fast-spinning asteroid 1998 KY26 — about 11 years after returning samples of Ryugu to Earth."
+  },
+  {
+   "id": "asteroid-2024yr4-2032",
+   "title": "Asteroid 2024 YR4 passes the Earth–Moon system",
+   "category": "other",
+   "date": "2032-12-22T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "The ~60 m asteroid 2024 YR4 — briefly in the news in 2025 for a small Earth-impact risk that was later ruled out — passes close to the Earth–Moon system. Calculations in 2025 left a small chance of it striking the Moon; check the latest orbit updates. Far too faint for amateur telescopes except near closest approach."
   },
   {
    "id": "mission-lucy-patroclus",
@@ -79,12 +140,33 @@
    "description": "The grand finale of NASA’s Lucy mission: a flyby of an equal-mass binary asteroid pair in Jupiter’s trailing Trojan swarm."
   },
   {
+   "id": "comet-2p-encke-2033",
+   "title": "Comet 2P/Encke perihelion",
+   "category": "comet",
+   "date": "2033-09-14T00:00:00Z",
+   "dateConfidence": "approximate",
+   "mag": 7.5,
+   "description": "Comet Encke returns again. Its visibility depends on where Earth is at perihelion — check a finder chart nearer the date. Date is approximate.",
+   "gear": [
+    "binoculars",
+    "telescope"
+   ]
+  },
+  {
    "id": "mission-dragonfly",
    "title": "Dragonfly rotorcraft lands on Titan",
    "category": "mission",
    "date": "2034-07-01T00:00:00Z",
    "dateConfidence": "approximate",
    "description": "NASA’s nuclear-powered rotorcraft is scheduled to reach Saturn’s moon Titan. Saturn and Titan (mag 8) are easy telescope targets — see the planet list."
+  },
+  {
+   "id": "mission-juice-ganymede",
+   "title": "JUICE enters orbit around Ganymede",
+   "category": "mission",
+   "date": "2034-12-01T00:00:00Z",
+   "dateConfidence": "approximate",
+   "description": "ESA’s JUICE becomes the first spacecraft to orbit a moon other than our own, mapping Ganymede’s ice shell and magnetic field. Timeline subject to change."
   }
  ],
  "deepSky": [

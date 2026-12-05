@@ -82,9 +82,10 @@ export function ProgressTab() {
   const hitRate = stats.tracked ? Math.round((stats.clear / stats.tracked) * 100) : null
 
   return (
-    <div className="stagger flex flex-col gap-4">
-      <Card title="Astronomy progress" icon={<Trophy size={18} className="text-accent" />}>
-        <div className="stagger stagger-fast grid grid-cols-2 gap-2">
+    <div className="flex flex-col gap-4 land:grid land:grid-cols-[minmax(0,1.25fr)_minmax(360px,1fr)] land:items-start land:gap-5">
+      <div className="stagger flex flex-col gap-4">
+      <Card hud title="Astronomy progress" icon={<Trophy size={18} className="text-accent" />}>
+        <div className="stagger stagger-fast grid grid-cols-2 gap-2 land-xl:grid-cols-4 [@media(min-width:640px)_and_(orientation:portrait)]:grid-cols-4">
           <Stat label="Nights observed" value={<CountUp value={stats.nights} />} />
           <Stat label="Unique objects" value={<CountUp value={stats.objects} />} />
           <Stat label="Messier objects" value={<><CountUp value={stats.allMessier.size} /> / 110</>} sub={`${pct}% complete`} />
@@ -104,11 +105,15 @@ export function ProgressTab() {
       </Card>
 
       <Card title="Messier checklist" icon={<Sparkles size={18} className="text-accent" />}>
-        <div className="mb-3 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={stats.allMessier.size} aria-valuemin={0} aria-valuemax={110} aria-label="Messier progress">
+        <div className="mb-1 flex items-baseline justify-between">
+          <span className="label">Catalogue completion</span>
+          <span className="mono text-sm font-semibold text-accent">{pct}%</span>
+        </div>
+        <div className="mb-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={stats.allMessier.size} aria-valuemin={0} aria-valuemax={110} aria-label="Messier progress">
           <div className="h-full origin-left rounded-full bg-accent transition-[width] duration-1000" style={{ width: mounted ? `${pct}%` : '0%', transitionTimingFunction: 'var(--ease-out)' }} />
         </div>
         <p className="mb-3 text-xs text-muted">Filled tiles come from your logbook; tap any other tile to tick it off manually.</p>
-        <div className="grid grid-cols-8 gap-1 sm:grid-cols-10">
+        <div className="grid grid-cols-8 gap-1 sm:grid-cols-10 land-xl:grid-cols-11">
           {Array.from({ length: 110 }, (_, i) => `M${i + 1}`).map((id) => {
             const logged = stats.loggedMessier.has(id)
             const manual = settings.manualMessier.includes(id)
@@ -119,8 +124,8 @@ export function ProgressTab() {
                 onClick={() => toggleManual(id)}
                 aria-pressed={logged || manual}
                 className={cx(
-                  'tabular flex h-10 items-center justify-center rounded-lg border text-[11px] font-semibold transition-[background-color,color,border-color,transform] duration-300 active:scale-90',
-                  logged ? 'border-accent bg-accent text-accent-ink' : manual ? 'anim-pop border-accent text-accent' : 'border-line text-faint',
+                  'mono flex h-10 items-center justify-center rounded-lg border text-[11px] font-semibold transition-[background-color,color,border-color,transform] duration-300 active:scale-90',
+                  logged ? 'border-accent bg-accent text-accent-ink' : manual ? 'anim-pop tint-accent border-accent/60 text-accent' : 'border-line bg-surface-2/50 text-faint',
                 )}
               >
                 {id.slice(1)}
@@ -129,7 +134,9 @@ export function ProgressTab() {
           })}
         </div>
       </Card>
+      </div>
 
+      <div className="stagger flex flex-col gap-4">
       <Card title="Updates & data sync" icon={<CloudSun size={18} className="text-accent" />}>
         <Button size="lg" variant="solid" className="w-full" onClick={() => void checkAll()} disabled={checking}>
           <RefreshCw size={18} className={cx(checking && 'animate-spin')} /> Check for App & Data Updates
@@ -154,22 +161,22 @@ export function ProgressTab() {
             <ExternalLink size={16} /> Releases page
           </Button>
         </div>
-        <dl className="tabular mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-          <dt className="text-muted">App version</dt>
+        <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 border-t border-line pt-3 text-xs [&_dd]:font-mono [&_dd]:text-[11.5px] [&_dd]:tabular-nums [&_dt]:self-center [&_dt]:font-mono [&_dt]:text-[10px] [&_dt]:uppercase [&_dt]:tracking-[0.12em] [&_dt]:text-muted">
+          <dt>App version</dt>
           <dd>
             {u.appVersion} · build {u.currentBuild} ({__COMMIT_SHA__})
           </dd>
-          <dt className="text-muted">Native APK</dt>
+          <dt>Native APK</dt>
           <dd>{u.native ? `${u.nativeVersionName ?? '?'} (code ${u.nativeVersionCode ?? '?'})` : 'Web preview'}</dd>
-          <dt className="text-muted">Running bundle</dt>
+          <dt>Running bundle</dt>
           <dd className="truncate">{u.currentBundleId ?? 'built-in'}</dd>
-          <dt className="text-muted">Latest published</dt>
+          <dt>Latest published</dt>
           <dd>{u.latest ? `build ${u.latest.buildNumber} (${u.latest.versionName})` : 'unknown'}</dd>
-          <dt className="text-muted">Last update check</dt>
+          <dt>Last update check</dt>
           <dd>{fmtAgo(u.lastChecked)}</dd>
-          <dt className="text-muted">Capawesome Cloud</dt>
+          <dt>Capawesome Cloud</dt>
           <dd>{u.cloudEnabled ? 'enabled (background auto-update)' : 'not configured — using GitHub OTA'}</dd>
-          <dt className="text-muted">Event database</dt>
+          <dt>Event database</dt>
           <dd>
             v{db.dataVersion} · synced {fmtAgo(sync.syncedAt)}
           </dd>
@@ -216,6 +223,7 @@ export function ProgressTab() {
           </p>
         </div>
       </Card>
+      </div>
     </div>
   )
 }

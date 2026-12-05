@@ -175,4 +175,4 @@ export interface Settings {
   manualMessier: string[]
 }
 
-export type TabId = 'tonight' | 'events' | 'sky' | 'log' | 'progress'
+export type TabId = 'tonight' | 'events' | 'sky' | 'solar' | 'log' | 'progress'

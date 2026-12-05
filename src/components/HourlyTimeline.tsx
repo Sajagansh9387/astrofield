@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { LANDSCAPE_QUERY, useMediaQuery } from '../lib/motion'
 import { useApp } from '../state/AppContext'
 import type { NightForecast } from '../types'
 
@@ -11,7 +12,9 @@ export function HourlyTimeline({ night }: { night: NightForecast }) {
   const { fmt } = useApp()
   const [idx, setIdx] = useState<number | null>(null)
   const s = night.samples
-  const W = 340
+  // Wider canvas on landscape screens so the chart keeps a sensible height.
+  const wide = useMediaQuery(LANDSCAPE_QUERY)
+  const W = wide ? 640 : 340
   const H = 120
   const top = 8
   const plotH = 78
@@ -20,10 +23,10 @@ export function HourlyTimeline({ night }: { night: NightForecast }) {
   const ticks = useMemo(() => {
     const out: { x: number; label: string }[] = []
     s.forEach((p, i) => {
-      if (i % 6 === 3 && i < n - 2) out.push({ x: i * bw + bw / 2, label: fmt(p.t) })
+      if (i % (wide ? 3 : 6) === (wide ? 1 : 3) && i < n - 2) out.push({ x: i * bw + bw / 2, label: fmt(p.t) })
     })
     return out
-  }, [s, n, bw, fmt])
+  }, [s, n, bw, fmt, wide])
   const win = night.bestWindow
   const wx0 = win ? s.findIndex((p) => p.t >= win.start) * bw : 0
   const wx1 = win ? (s.findIndex((p) => p.t >= win.end) < 0 ? n : s.findIndex((p) => p.t >= win.end)) * bw : 0
@@ -33,7 +36,7 @@ export function HourlyTimeline({ night }: { night: NightForecast }) {
     <div>
       <div className="mb-1 flex min-h-10 items-start justify-between text-xs text-muted">
         {sel ? (
-          <p className="tabular leading-snug">
+          <p className="mono text-[11.5px] leading-snug">
             <span className="font-semibold text-ink">{fmt(sel.t)}</span> · score <span className="font-semibold text-ink">{sel.score}</span>
             {sel.cloud != null && <> · cloud {Math.round(sel.cloud)}%</>}
             {sel.humidity != null && <> · RH {Math.round(sel.humidity)}%</>}
@@ -70,7 +73,7 @@ export function HourlyTimeline({ night }: { night: NightForecast }) {
         })}
         <line x1={0} x2={W} y1={top + plotH} y2={top + plotH} stroke="var(--c-border)" strokeWidth={1} />
         {ticks.map((t) => (
-          <text key={t.x} x={t.x} y={H - 2} textAnchor="middle" fontSize={9} fill="var(--c-muted)">
+          <text key={t.x} x={t.x} y={H - 2} textAnchor="middle" fontSize={9} fill="var(--c-muted)" fontFamily="var(--font-mono)">
             {t.label}
           </text>
         ))}

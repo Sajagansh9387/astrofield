@@ -5,46 +5,73 @@
    resolves through these variables, so the red-light theme can turn the
    whole app night-vision safe with a single class on <html>.
    ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Inter Var';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono Var';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('./assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+/* Mission-control palette: deep-space blacks, hairline blue-grey structure, a signal-blue accent,
+   amber for attention and green/cyan/amber/red status lights. */
 :root {
-  --c-bg: #05070d;
-  --c-surface: #0c121f;
-  --c-surface-2: #131b2d;
-  --c-border: #22304a;
-  --c-text: #e8eef8;
-  --c-muted: #8b9ab3;
-  --c-faint: #56647e;
-  --c-accent: #8fb3ff;
-  --c-accent-ink: #05070d;
-  --c-prime: #34d399;
-  --c-good: #38bdf8;
-  --c-fair: #fbbf24;
-  --c-poor: #f87171;
-  --c-warn: #fbbf24;
-  --c-danger: #f87171;
-  --c-sky-1: #0b1426;
-  --c-sky-2: #05070d;
-  --c-grid: #22304a;
-  --c-star: #dfe7f5;
-  --c-moon: #f4f1e6;
-  --c-planet: #f5d6a0;
-  --c-dso: #8fb3ff;
-  --c-meteor: #c4b5fd;
+  --c-bg: #02040a;
+  --c-bg-glow: #0a1a3a;
+  --c-surface: #060b16;
+  --c-surface-2: #0b1222;
+  --c-surface-3: #111a2f;
+  --c-border: #18233b;
+  --c-border-strong: #26375a;
+  --c-text: #e8eef9;
+  --c-muted: #8d9bb7;
+  --c-faint: #55627e;
+  --c-accent: #4ea4ff;
+  --c-accent-ink: #02040a;
+  --c-amber: #ffb547;
+  --c-prime: #2fe0a2;
+  --c-good: #46c8ff;
+  --c-fair: #ffc04d;
+  --c-poor: #ff5d6e;
+  --c-warn: #ffb547;
+  --c-danger: #ff5d6e;
+  --c-sky-1: #0a1730;
+  --c-sky-2: #02040a;
+  --c-grid: #1b2946;
+  --c-star: #e6edfb;
+  --c-moon: #f6f1e2;
+  --c-planet: #ffd08a;
+  --c-dso: #6fb6ff;
+  --c-meteor: #c3a6ff;
+  --c-sun: #ffcf5c;
   --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-left: env(safe-area-inset-left, 0px);
   color-scheme: dark;
 }
 
-/* Red-Light Night Mode: pure OLED black, deep crimson cards, dark red borders, #ff3333 text. */
+/* Red-Light Night Mode: pure OLED black, deep crimson panels, dark red structure, #ff3333 text. */
 .theme-redlight {
   --c-bg: #000000;
-  --c-surface: #120202;
-  --c-surface-2: #1a0303;
-  --c-border: #4d0a0a;
+  --c-bg-glow: #1a0000;
+  --c-surface: #0d0101;
+  --c-surface-2: #160202;
+  --c-surface-3: #1f0303;
+  --c-border: #3d0808;
+  --c-border-strong: #5c0c0c;
   --c-text: #ff3333;
   --c-muted: #c02626;
   --c-faint: #7a1414;
   --c-accent: #ff3333;
   --c-accent-ink: #000000;
+  --c-amber: #ff3333;
   --c-prime: #ff3333;
   --c-good: #e02b2b;
   --c-fair: #b32222;
@@ -55,30 +82,40 @@
   --c-sky-2: #000000;
   --c-grid: #4d0a0a;
   --c-star: #ff3333;
-  --c-moon: #ff4d4d;
+  --c-moon: #ff3a3a;
   --c-planet: #ff3333;
   --c-dso: #d92b2b;
   --c-meteor: #ff3333;
+  --c-sun: #ff3333;
 }
 
 @theme inline {
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
   --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
   --color-line: var(--c-border);
+  --color-line-strong: var(--c-border-strong);
   --color-ink: var(--c-text);
   --color-muted: var(--c-muted);
   --color-faint: var(--c-faint);
   --color-accent: var(--c-accent);
   --color-accent-ink: var(--c-accent-ink);
+  --color-amber: var(--c-amber);
   --color-prime: var(--c-prime);
   --color-good: var(--c-good);
   --color-fair: var(--c-fair);
   --color-poor: var(--c-poor);
   --color-warn: var(--c-warn);
   --color-danger: var(--c-danger);
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter Var', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Var', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
+
+/* Wide landscape screens (16:10 tablets, phones turned sideways, desktops): navigation rail and dashboards. */
+@custom-variant land (@media (orientation: landscape) and (min-width: 768px));
+/* Large landscape screens (≥ 1200 px wide): a third dashboard column. */
+@custom-variant land-xl (@media (orientation: landscape) and (min-width: 1200px));
 
 @custom-variant redlight (&:where(.theme-redlight, .theme-redlight *));
 
@@ -95,6 +132,8 @@ body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.005em;
   user-select: none;
   font-family: var(--font-sans);
   font-feature-settings: 'tnum' 1;
@@ -108,7 +147,7 @@ select {
   color: var(--c-text);
   background: var(--c-surface-2);
   border: 1px solid var(--c-border);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
 }
 
 input::placeholder,
@@ -359,4 +398,118 @@ input[type='checkbox']:checked::after {
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── Mission-control components ──────────────────────────────────────────── */
+
+/* App background: a faint glow from the top and a blueprint dot grid. */
+.space-bg {
+  background-color: var(--c-bg);
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--c-bg-glow) 70%, transparent), transparent 60%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c-text) 5%, transparent) 1px, transparent 0);
+  background-size: 100% 100%, 22px 22px;
+  background-attachment: local, local;
+}
+
+/* Panels: hairline frame with a faint top sheen. */
+.panel {
+  position: relative;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-text) 3%, transparent), transparent 120px),
+    var(--c-surface);
+}
+.panel-accent {
+  border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 10%, transparent), 0 10px 40px -20px color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+
+/* HUD corner brackets (add to a positioned element). */
+.hud::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  --hc: color-mix(in srgb, var(--c-accent) 85%, transparent);
+  --hl: 12px;
+  background:
+    linear-gradient(var(--hc), var(--hc)) top left / var(--hl) 1.5px no-repeat,
+    linear-gradient(var(--hc), var(--hc)) top left / 1.5px var(--hl) no-repeat,
+    linear-gradient(var(--hc), var(--hc)) top right / var(--hl) 1.5px no-repeat,
+    linear-gradient(var(--hc), var(--hc)) top right / 1.5px var(--hl) no-repeat,
+    linear-gradient(var(--hc), var(--hc)) bottom left / var(--hl) 1.5px no-repeat,
+    linear-gradient(var(--hc), var(--hc)) bottom left / 1.5px var(--hl) no-repeat,
+    linear-gradient(var(--hc), var(--hc)) bottom right / var(--hl) 1.5px no-repeat,
+    linear-gradient(var(--hc), var(--hc)) bottom right / 1.5px var(--hl) no-repeat;
+}
+
+/* Telemetry label: small monospaced capitals. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Tinted fills for status colours (work in red mode too, since they mix theme variables). */
+.tint-accent { background: color-mix(in srgb, var(--c-accent) 14%, transparent); }
+.tint-prime { background: color-mix(in srgb, var(--c-prime) 13%, transparent); }
+.tint-good { background: color-mix(in srgb, var(--c-good) 13%, transparent); }
+.tint-fair { background: color-mix(in srgb, var(--c-fair) 13%, transparent); }
+.tint-poor { background: color-mix(in srgb, var(--c-poor) 13%, transparent); }
+.tint-amber { background: color-mix(in srgb, var(--c-amber) 13%, transparent); }
+
+/* Status light that breathes slowly. */
+@keyframes status-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  50% { opacity: 0.55; box-shadow: 0 0 6px 1px currentColor; }
+}
+.status-light { animation: status-blink 2.4s ease-in-out infinite; }
+
+/* Sweep line for the scanning look of loading states. */
+@keyframes scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.scanbar { position: relative; overflow: hidden; }
+.scanbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-accent) 45%, transparent), transparent);
+  animation: scan 1.6s linear infinite;
+}
+
+/* Sections offscreen cost nothing to render (long event timelines). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-light, .scanbar::after { animation: none !important; }
+}
+
+/* On landscape screens sheets open as centred dialogs. */
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dialog-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+@media (orientation: landscape) and (min-width: 768px) {
+  .anim-sheet-in { animation-name: dialog-in; animation-duration: 0.28s; }
+  .anim-sheet-out { animation-name: dialog-out; }
 }

@@ -43,7 +43,7 @@ export function LocationSheet({ open, onClose }: { open: boolean; onClose: () =>
               <span className="flex h-6 w-6 items-center justify-center">{l.id === location.id && <Check size={18} className="anim-pop text-accent" />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{l.name}</span>
-                <span className="tabular block text-xs text-muted">
+                <span className="mono block text-[11px] text-muted">
                   {l.lat.toFixed(4)}, {l.lon.toFixed(4)} · Bortle {l.bortle} · {l.kind === 'preset' ? 'Preset' : l.kind === 'gps' ? 'GPS' : 'Custom'}
                 </span>
               </span>
@@ -70,7 +70,7 @@ export function LocationSheet({ open, onClose }: { open: boolean; onClose: () =>
       >
         <LocateFixed size={18} /> {busy ? 'Getting GPS fix…' : 'Use my GPS position'}
       </Button>
-      <div className="mt-5 rounded-2xl border border-line p-3">
+      <div className="mt-5 rounded-xl border border-line bg-surface-2 p-3">
         <h3 className="mb-2 font-semibold">Add custom site</h3>
         <div className="grid grid-cols-2 gap-2">
           <input className="col-span-2 min-h-11 px-3" placeholder="Name (e.g. Hilltop)" value={name} onChange={(e) => setName(e.target.value)} />

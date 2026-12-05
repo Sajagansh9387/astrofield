@@ -233,12 +233,13 @@ export function SkyMapTab() {
   const steps = 10 * 60000
 
   return (
-    <div className="stagger flex flex-col gap-4">
-      <Card className="p-3">
+    <div className="flex flex-col gap-4 land:grid land:grid-cols-[minmax(0,1.15fr)_minmax(360px,1fr)] land:items-start land:gap-5">
+      <div className="stagger contents land:sticky land:top-5 land:flex land:flex-col land:gap-4">
+      <Card hud className="p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs text-muted">{fmtDate(keyNoon(night.key, tz), tz, 'long')}</p>
-            <p className="tabular text-2xl font-bold leading-tight">{fmt(t)}</p>
+            <p className="label">{fmtDate(keyNoon(night.key, tz), tz, 'long')} · sky at</p>
+            <p className="mono text-[26px] font-bold leading-tight">{fmt(t)}</p>
           </div>
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={() => setT(Math.min(end, Math.max(start, now)))} disabled={now < start || now > end}>
@@ -247,7 +248,7 @@ export function SkyMapTab() {
           </div>
         </div>
         <input type="range" className="h-10 w-full" min={start} max={end} step={steps} value={Math.min(end, Math.max(start, t))} onChange={(e) => setT(Number(e.target.value))} aria-label="Scrub through tonight's hours" />
-        <div className="tabular -mt-1 flex justify-between text-[11px] text-muted">
+        <div className="mono -mt-1 flex justify-between text-[10.5px] text-muted">
           <span>Sunset {fmt(start)}</span>
           {night.bestWindow && (
             <span>
@@ -256,7 +257,7 @@ export function SkyMapTab() {
           )}
           <span>Sunrise {fmt(end)}</span>
         </div>
-        <div className="mt-2">
+        <div className="mt-2 [&>svg]:land:max-w-[min(100%,max(300px,calc(100dvh_-_335px)))]">
           <SkyDome
             objects={domeObjects}
             stars={stars}
@@ -266,7 +267,7 @@ export function SkyMapTab() {
             facing={facingAz} selectedId={selected} onSelect={(id) => setSelected(id === selected ? null : id)} />
         </div>
         <div className="mt-2 flex items-center gap-2">
-          <span className="text-xs text-muted">Facing</span>
+          <span className="label">Facing</span>
           <Segmented<Facing> className="flex-1" value={facing} onChange={setFacing} options={(['N', 'E', 'S', 'W'] as Facing[]).map((f) => ({ value: f, label: f }))} />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
@@ -286,7 +287,9 @@ export function SkyMapTab() {
           </span>
         </div>
       </Card>
+      </div>
 
+      <div className="stagger contents land:flex land:flex-col land:gap-4">
       {sel && (
         <Card title={sel.label} action={<Button size="sm" variant="ghost" onClick={() => setSelected(null)}>Clear</Button>}>
           <SelectedDetails entry={sel} ranked={selRanked} alt={selPos?.alt} az={selPos?.az} t={t} />
@@ -298,7 +301,7 @@ export function SkyMapTab() {
 
       <Card title="Target explorer" icon={<Search size={18} className="text-accent" />}>
         <input className="mb-3 min-h-12 w-full px-3" type="search" placeholder="Search M31, C41, Cygnus, nebula…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4">
+        <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 land:mx-0 land:flex-wrap land:px-0">
           {(
             [
               ['all', 'All'],
@@ -315,7 +318,7 @@ export function SkyMapTab() {
           ))}
         </div>
         {filter !== 'planets' && (
-          <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
+          <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 land:mx-0 land:flex-wrap land:px-0">
             {TYPE_FILTERS.map(([f, l]) => (
               <Chip key={f} active={typeFilter === f} onClick={() => setTypeFilter(f)}>
                 {l}
@@ -323,7 +326,7 @@ export function SkyMapTab() {
             ))}
           </div>
         )}
-        <p className="tabular mb-1 text-xs text-muted" aria-live="polite">
+        <p className="mono mb-1 text-[11px] text-muted" aria-live="polite">
           {filtered.length === 0 ? 'Nothing matches.' : `${Math.min(limit, filtered.length)} of ${filtered.length} · ${filter === 'messier' ? 'catalogue order' : filter === 'caldwell' ? 'Caldwell order' : 'best tonight first'}`}
         </p>
         <ul key={`${filter}|${typeFilter}`} className="stagger stagger-fast flex flex-col divide-y divide-line">
@@ -343,7 +346,7 @@ export function SkyMapTab() {
                       {r && r.score > 0 ? ` · score ${r.score}` : ''}
                     </span>
                   </span>
-                  <span className={cx('tabular text-right text-xs', p && p.alt > 10 ? 'text-ink' : 'text-faint')}>
+                  <span className={cx('mono text-right text-[11px]', p && p.alt > 10 ? 'text-ink' : 'text-faint')}>
                     {p ? (p.alt > 0 ? `${Math.round(p.alt)}° ${fmtDirection(p.az).split(' ')[0]}` : 'below') : '—'}
                   </span>
                   <ChevronDown size={16} className={cx('shrink-0 text-muted transition-transform duration-300', isOpen && 'rotate-180')} />
@@ -366,6 +369,7 @@ export function SkyMapTab() {
           </Button>
         )}
       </Card>
+      </div>
     </div>
   )
 }
@@ -383,7 +387,7 @@ function SelectedDetails({ entry, ranked, alt, az, t }: { entry: Entry; ranked?:
   }, [entry, night, tz, location])
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <div className="tabular grid grid-cols-3 gap-2 text-center">
+      <div className="mono grid grid-cols-3 gap-2 text-center">
         <Mini label={`At ${fmt(t)}`} value={alt != null ? (alt > 0 ? `${Math.round(alt)}° up` : 'below horizon') : '—'} />
         <Mini label="Direction" value={az != null ? fmtDirection(az) : '—'} />
         <Mini label="Max altitude" value={rts ? `${Math.round(rts.transitAlt)}°` : '—'} />

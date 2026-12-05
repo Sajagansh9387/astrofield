@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { BottomNav } from './components/BottomNav'
+import { BottomNav, NavRail } from './components/BottomNav'
+import { TAB_ORDER } from './components/nav'
 import { TopBar } from './components/TopBar'
 import { UpdateBanner } from './components/UpdateBanner'
 import { initAppUpdater } from './services/appUpdater'
@@ -8,10 +9,8 @@ import { EventsTab } from './tabs/EventsTab'
 import { LogbookTab } from './tabs/LogbookTab'
 import { ProgressTab } from './tabs/ProgressTab'
 import { SkyMapTab } from './tabs/SkyMapTab'
+import { SolarTab } from './tabs/SolarTab'
 import { TonightTab } from './tabs/TonightTab'
-import type { TabId } from './types'
-
-const TAB_ORDER: TabId[] = ['tonight', 'events', 'sky', 'log', 'progress']
 
 function Shell() {
   const { tab, settings } = useApp()
@@ -34,19 +33,26 @@ function Shell() {
   }, [tab])
 
   return (
-    <div className="flex h-dvh w-full flex-col overflow-x-clip bg-bg text-ink">
-      <TopBar />
-      <UpdateBanner />
-      <main id="main-scroll" className="flex-1 overflow-y-auto overscroll-contain">
-        <div key={tab} className={`mx-auto max-w-3xl px-4 pb-28 pt-4 ${direction.current === 'right' ? 'anim-tab-right' : 'anim-tab-left'}`}>
-          {tab === 'tonight' && <TonightTab />}
-          {tab === 'events' && <EventsTab />}
-          {tab === 'sky' && <SkyMapTab />}
-          {tab === 'log' && <LogbookTab />}
-          {tab === 'progress' && <ProgressTab />}
-        </div>
-      </main>
-      <BottomNav />
+    <div className="space-bg flex h-dvh w-full overflow-x-clip text-ink">
+      <NavRail />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar />
+        <UpdateBanner />
+        <main id="main-scroll" className="flex-1 overflow-y-auto overscroll-contain">
+          <div
+            key={tab}
+            className={`mx-auto max-w-3xl px-4 pb-28 pt-4 land:max-w-[1760px] land:px-5 land:pb-8 land:pt-5 ${direction.current === 'right' ? 'anim-tab-right' : 'anim-tab-left'}`}
+          >
+            {tab === 'tonight' && <TonightTab />}
+            {tab === 'events' && <EventsTab />}
+            {tab === 'sky' && <SkyMapTab />}
+            {tab === 'solar' && <SolarTab />}
+            {tab === 'log' && <LogbookTab />}
+            {tab === 'progress' && <ProgressTab />}
+          </div>
+        </main>
+        <BottomNav />
+      </div>
     </div>
   )
 }

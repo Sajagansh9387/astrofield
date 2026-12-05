@@ -194,3 +194,14 @@ export function fmtCountdown(target: number, now = Date.now()): string {
   }
   return diff >= 0 ? `in ${txt}` : `${txt} ago`
 }
+
+/** Mission-style countdown: T−05:32, T−124d, T−3y 41d (T+ once it has passed). */
+export function tMinus(t: number, now: number): string {
+  const d = t - now
+  const a = Math.abs(d)
+  const sign = d >= 0 ? 'T−' : 'T+'
+  if (a < 86400000) return `${sign}${String(Math.floor(a / 3600000)).padStart(2, '0')}:${String(Math.floor((a % 3600000) / 60000)).padStart(2, '0')}`
+  if (a < 365 * 86400000) return `${sign}${Math.floor(a / 86400000)}d`
+  const y = Math.floor(a / (365.25 * 86400000))
+  return `${sign}${y}y ${Math.floor((a - y * 365.25 * 86400000) / 86400000)}d`
+}

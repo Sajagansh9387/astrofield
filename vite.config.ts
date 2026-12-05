@@ -21,6 +21,10 @@ export default defineConfig({
     __GITHUB_REPO__: JSON.stringify(repo),
     __COMMIT_SHA__: JSON.stringify((env.VITE_COMMIT_SHA ?? env.GITHUB_SHA ?? 'local').slice(0, 7)),
   },
+  // The event engine runs in a module worker (src/services/events.worker.ts).
+  worker: {
+    format: 'es',
+  },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1500,

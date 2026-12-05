@@ -31,7 +31,7 @@ export function ScoreGauge({ score, label, size = 200 }: { score: number; label:
         {shown > 0.5 && <path d={arc(0, Math.max(1.5, shown))} fill="none" stroke={c.stroke} strokeWidth={stroke} strokeLinecap="round" style={{ transition: 'stroke 0.4s' }} />}
       </svg>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-        <span className="tabular text-5xl font-bold leading-none tracking-tight">{Math.round(shown)}</span>
+        <span className="mono text-5xl font-bold leading-none tracking-tight">{Math.round(shown)}</span>
         <span key={label} className={cx('anim-pop mt-1 text-sm font-semibold uppercase tracking-wider', c.text)}>
           {label}
         </span>

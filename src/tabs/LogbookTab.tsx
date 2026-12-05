@@ -1,6 +1,6 @@
 import { Binoculars, Eye, FileJson, FileSpreadsheet, FileText, Pencil, Plus, Save, Telescope, Trash2, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Button, Card, Chip, ScoreBadge, Segmented } from '../components/ui'
+import { Button, Card, Chip, ScoreBadge, Segmented, Stat } from '../components/ui'
 import { PLANETS } from '../lib/astro'
 import { logToCsv, logToJson, logToMarkdown, shareTextFile } from '../lib/export'
 import { useApp } from '../state/AppContext'
@@ -88,7 +88,8 @@ export function LogbookTab() {
   }
 
   return (
-    <div className="stagger flex flex-col gap-4">
+    <div className="flex flex-col gap-4 land:grid land:grid-cols-[minmax(380px,480px)_minmax(0,1fr)] land:items-start land:gap-5">
+      <div className="stagger flex flex-col gap-4">
       {!formOpen ? (
         <Button size="lg" variant="solid" onClick={() => { setDraft(blank()); setFormOpen(true) }}>
           <Plus size={20} /> New log entry
@@ -194,16 +195,21 @@ export function LogbookTab() {
         )}
       </Card>
 
-      <section className="stagger stagger-fast flex flex-col gap-2">
-        <h2 className="px-1 text-[15px] font-semibold">
-          {log.length} {log.length === 1 ? 'entry' : 'entries'}
+      <LogStats log={log} />
+      </div>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="label flex items-center gap-2 px-1">
+          <span className="mono text-[13px] font-semibold text-ink">{String(log.length).padStart(3, '0')}</span>
+          {log.length === 1 ? 'entry' : 'entries'} · observation log
         </h2>
         {log.length === 0 && <Card><p className="text-sm text-muted">No observations yet. Tap “Spotted it” on a target card or add an entry above.</p></Card>}
+        <div className="stagger stagger-fast grid gap-2 land-xl:grid-cols-2">
         {log.map((e) => (
-          <article key={e.id} className="rounded-2xl border border-line bg-surface p-3">
+          <article key={e.id} className="panel cv-auto p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="tabular font-semibold">{e.date}</p>
+                <p className="mono font-semibold">{e.date}</p>
                 <p className="truncate text-sm text-muted">
                   {e.location} · {e.gear_used === 'naked' ? 'naked eye' : e.gear_used}
                 </p>
@@ -213,7 +219,7 @@ export function LogbookTab() {
             {e.targets_spotted.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {e.targets_spotted.map((t) => (
-                  <span key={t} className="rounded-full bg-surface-2 px-2 py-0.5 text-xs">
+                  <span key={t} className="mono rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[11px]">
                     {t}
                   </span>
                 ))}
@@ -235,7 +241,27 @@ export function LogbookTab() {
             </div>
           </article>
         ))}
+        </div>
       </section>
     </div>
+  )
+}
+
+/** Small summary panel: sessions, distinct targets, nights this year and the most-used gear. */
+function LogStats({ log }: { log: LogEntry[] }) {
+  if (log.length === 0) return null
+  const targets = new Set(log.flatMap((e) => e.targets_spotted.map((t) => t.toLowerCase())))
+  const year = new Date().getFullYear().toString()
+  const thisYear = log.filter((e) => e.date.startsWith(year)).length
+  const avg = Math.round(log.reduce((a, e) => a + e.sky_score, 0) / log.length)
+  return (
+    <Card title="Log telemetry">
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label="Sessions" value={log.length} />
+        <Stat label="Distinct targets" value={targets.size} />
+        <Stat label={`Nights in ${year}`} value={thisYear} />
+        <Stat label="Avg sky score" value={avg} sub={scoreLabel(avg)} />
+      </div>
+    </Card>
   )
 }

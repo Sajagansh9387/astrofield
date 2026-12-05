@@ -103,3 +103,21 @@ export function revealThemeChange(x: number, y: number, apply: () => void): void
     })
     .catch(() => undefined)
 }
+
+/** True while the media query matches; updates on rotation / resize. */
+export function useMediaQuery(query: string): boolean {
+  const get = () => typeof window !== 'undefined' && window.matchMedia?.(query).matches === true
+  const [match, setMatch] = useState(get)
+  useEffect(() => {
+    const mq = window.matchMedia?.(query)
+    if (!mq) return
+    const on = () => setMatch(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return match
+}
+
+/** The `land:` breakpoint used throughout the layout. */
+export const LANDSCAPE_QUERY = '(orientation: landscape) and (min-width: 768px)'

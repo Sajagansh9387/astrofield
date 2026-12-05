@@ -60,7 +60,7 @@ export function DarkAdaptTimer() {
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--c-border)" strokeWidth={10} />
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--c-accent)" strokeWidth={10} strokeLinecap="round" strokeDasharray={`${circ * frac} ${circ}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dasharray 1s linear' }} />
           {running && <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--c-accent)" strokeWidth={2} opacity={0.5} className="ring-pulse" />}
-          <text x="50%" y="48%" textAnchor="middle" fontSize={22} fontWeight={700} fill="var(--c-text)" className="tabular">
+          <text x="50%" y="48%" textAnchor="middle" fontSize={22} fontWeight={700} fill="var(--c-text)" fontFamily="var(--font-mono)" className="tabular">
             {st.done ? '20:00' : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`}
           </text>
           <text x="50%" y="66%" textAnchor="middle" fontSize={10} fill="var(--c-muted)">

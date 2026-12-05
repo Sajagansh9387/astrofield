@@ -34,11 +34,11 @@ export function logToJson(log: LogEntry[]): string {
 }
 
 /** Save + share on Android (share sheet → Drive, email, Files…); download in the browser. */
-export async function shareTextFile(filename: string, content: string, mime: string): Promise<string> {
+export async function shareTextFile(filename: string, content: string, mime: string, dialogTitle = 'Export observing log'): Promise<string> {
   if (Capacitor.isNativePlatform()) {
     const res = await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 })
     try {
-      await Share.share({ title: filename, text: `AstroField export: ${filename}`, url: res.uri, dialogTitle: 'Export observing log' })
+      await Share.share({ title: filename, text: `AstroField export: ${filename}`, url: res.uri, dialogTitle })
       return 'Shared'
     } catch {
       const doc = await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Documents, encoding: Encoding.UTF8 })

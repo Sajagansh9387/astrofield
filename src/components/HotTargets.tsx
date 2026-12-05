@@ -19,8 +19,8 @@ export function HotTargets({ hot }: { hot: RankedTarget[] }) {
   const [first, ...rest] = hot
   return (
     <section className="stagger flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 px-1 text-[15px] font-semibold">
-        <Flame size={18} className="text-accent" /> Tonight's hot thing to observe
+      <h2 className="flex items-center gap-2 px-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+        <Flame size={16} className="text-amber" /> Priority targets · tonight
       </h2>
       <TargetCard t={first} rank={1} defaultOpen />
       {rest.map((t, i) => (
@@ -38,14 +38,14 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
   const spotted = log.some((e) => e.date === selectedKey && e.location === location.name && e.targets_spotted.includes(t.id === 'Moon' ? 'Moon' : t.id))
   const gears: Gear[] = [gear, ...(['naked', 'binoculars', 'telescope'] as Gear[]).filter((g) => g !== gear)]
   return (
-    <article className={cx('rounded-2xl border bg-surface', rank === 1 ? 'border-accent' : 'border-line')}>
+    <article className={cx('panel', rank === 1 && 'panel-accent hud')}>
       <button type="button" className="flex w-full items-start gap-3 p-4 text-left" onClick={() => {
           setRendered(true)
           setOpen(!open)
         }}
         aria-expanded={open}
       >
-        <span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-bold', rank === 1 ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink')}>#{rank}</span>
+        <span className={cx('mono flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border text-[15px] font-bold', rank === 1 ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface-2 text-ink')}>{String(rank).padStart(2, '0')}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold leading-tight">{t.name}</span>
           <span className="block text-sm text-muted">
@@ -56,8 +56,8 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
           </span>
         </span>
         <span className="text-right">
-          <span className="tabular block text-xl font-bold leading-none">{t.score}</span>
-          <span className="text-[10px] uppercase tracking-wide text-muted">score</span>
+          <span className="mono block text-[22px] font-bold leading-none">{t.score}</span>
+          <span className="label !text-[9.5px]">score</span>
           <ChevronDown size={16} className={cx('mt-1 ml-auto block text-muted transition-transform duration-300', open && 'rotate-180')} aria-hidden />
         </span>
       </button>
@@ -73,17 +73,17 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
         <div className="flex flex-col gap-4 border-t border-line p-4">
           <div className="flex flex-wrap gap-1.5">
             {t.reasons.map((r) => (
-              <span key={r} className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">
+              <span key={r} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs text-muted">
                 {r}
               </span>
             ))}
-            <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">{t.difficulty}</span>
+            <span className="tint-accent rounded-md border border-accent/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">{t.difficulty}</span>
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">What it looks like</h3>
+            <h3 className="label mb-2">What it looks like</h3>
             <ul className="flex flex-col gap-1.5">
               {gears.map((g) => (
-                <li key={g} className={cx('rounded-xl px-3 py-2 text-sm leading-snug', g === gear ? 'border border-accent bg-surface-2' : 'text-muted')}>
+                <li key={g} className={cx('rounded-[10px] px-3 py-2 text-sm leading-snug', g === gear ? 'tint-accent border border-accent/50' : 'text-muted')}>
                   <span className="font-semibold text-ink">{GEAR_NAME[g]}: </span>
                   {t.looks[g]}
                 </li>
@@ -91,11 +91,11 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">How to find it</h3>
+            <h3 className="label mb-2">How to find it</h3>
             <ol className="stagger stagger-fast flex flex-col gap-2">
               {t.steps.map((s, i) => (
                 <li key={i} className="flex gap-2 text-sm leading-snug">
-                  <span className="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-bold text-accent">{i + 1}</span>
+                  <span className="mono flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-line bg-surface-2 text-[11px] font-bold text-accent">{i + 1}</span>
                   <span>{s}</span>
                 </li>
               ))}
@@ -132,11 +132,11 @@ function TargetCard({ t, rank, defaultOpen = false }: { t: RankedTarget; rank: n
 function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="flex flex-col items-center gap-0.5 rounded-lg px-1 py-1">
-      <span className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted">
+      <span className="label flex items-center gap-1 !text-[9.5px] [&_svg]:size-3">
         {icon}
         {label}
       </span>
-      <span className="tabular text-sm font-semibold leading-tight">{value}</span>
+      <span className="mono text-[13px] font-semibold leading-tight">{value}</span>
     </div>
   )
 }

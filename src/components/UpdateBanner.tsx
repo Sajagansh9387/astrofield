@@ -55,8 +55,8 @@ export function UpdateBanner() {
 
 function Banner({ icon, text, action, onClose, progress }: { icon: React.ReactNode; text: string; action?: React.ReactNode; onClose?: () => void; progress?: number }) {
   return (
-    <div className="anim-banner-in mx-auto mt-2 w-full max-w-3xl px-3" role="status">
-      <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-accent bg-surface-2 px-3 py-2 text-sm">
+    <div className="anim-banner-in mx-auto mt-2 w-full max-w-3xl px-3 land:max-w-none land:px-5" role="status">
+      <div className="panel-accent tint-accent relative flex items-center gap-3 overflow-hidden rounded-xl border px-3 py-2 text-sm">
         {progress != null && (
           <span className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-transform duration-300" style={{ transform: `scaleX(${progress / 100})` }} aria-hidden />
         )}

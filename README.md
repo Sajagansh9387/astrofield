@@ -5,9 +5,12 @@ AstroField is an offline-first Android app for stargazing, built with React 19, 
 - forecasts the best nights over the next 14 days;
 - scores sky conditions from 0 to 100;
 - picks tonight's best targets for your gear, with step-by-step star-hops;
-- tracks sky events through 2050;
+- shows a continuous timeline of every sky event through 2036 (extendable to 2050), with mission-style T-minus countdowns and calendar export;
+- has a Solar System view: an orrery you can scrub or play forward to 2036, a planet ephemeris table, Moon and Sun panels and a mission clock (UTC, local, sidereal time, Julian Date);
 - keeps an observing logbook;
 - updates its own data and app code over the internet.
+
+The layout adapts to phones in portrait and to 16:10 landscape screens (tablets, phones turned sideways, desktops), where a navigation rail and multi-column dashboards replace the bottom bar.
 
 The astronomy is computed on the phone with `astronomy-engine`, so the app keeps working without a signal. Weather comes from Open-Meteo and is cached, so the last forecast still shows when you are offline.
 
@@ -141,17 +144,20 @@ Builds made locally have build number `0` unless you set `BUILD_NUMBER`. A build
 
 There are two sources of events.
 
-- **Computed on the phone** (`src/services/eventDatabase.ts`), for any year from 2026 to 2050:
-  - lunar and solar eclipses, with local visibility;
+- **Computed on the phone** (`src/services/eventEngine.ts`), for any year from 2026 to 2050. The engine runs in a Web Worker (`events.worker.ts`, driven by `eventClient.ts`), so the "To 2036" timeline streams in year by year without blocking the UI; years you jump to are computed first, and results are cached per location. Events include:
+  - lunar and solar eclipses, with local visibility and the point of greatest eclipse;
   - transits of Mercury;
   - planetary oppositions and greatest elongations;
   - conjunctions closer than 3°, and planets passing Aldebaran, Regulus, Spica, Antares, the Pleiades and the Beehive;
   - the Moon passing those stars and clusters, worked out for your own location, including lunar occultations with local disappearance and reappearance times;
+  - lunar occultations of the planets as seen from your location (and a note when one is visible elsewhere on Earth);
+  - Venus at greatest brilliancy, and Mars' closest approach at each opposition;
+  - Earth at perihelion and aphelion;
   - planetary stationary points (the start and end of retrograde loops) for Venus, Mars, Jupiter and Saturn;
   - equinoxes and solstices;
   - full and new moons, supermoons and blue moons;
   - peaks of 32 meteor showers (13 major, 19 minor, from the IMO working list), rated for how much the Moon will interfere.
-- **Curated data** (`src/data/events.json`): comets, missions and asteroid flybys, plus 138 deep-sky objects with star-hop directions. This includes all 110 Messier objects.
+- **Curated data** (`src/data/events.json`): comets, mission milestones (Lucy's Trojan flybys, Europa Clipper and JUICE at Jupiter, Psyche, Dragonfly…) and asteroid flybys such as Apophis in 2029, plus 138 deep-sky objects with star-hop directions. This includes all 110 Messier objects.
 - **Extended catalogue** (`src/data/catalog.json`): about 770 more NGC, IC and other objects, including every Caldwell object. It is loaded in the background after start-up and merged under the curated entries, so a curated entry with the same id always wins. The selection covers:
   - galaxies to magnitude 11;
   - open clusters to 9.5;
@@ -241,11 +247,13 @@ Each target card gives:
 ```
 src/
   services/weatherForecastService.ts  Open-Meteo fetch + cache, Observing Score, best windows, alerts
-  services/eventDatabase.ts           algorithmic event engine 2026–2050 + remote JSON sync/validation
+  services/eventEngine.ts             pure algorithmic event engine (any year 2026–2050)
+  services/events.worker.ts, eventClient.ts   Web Worker + priority queue / cache in front of the engine
+  services/eventDatabase.ts           bundled + remote event database: sync, validation, merge
   services/appUpdater.ts              LiveUpdate.ready(), OTA staging, version.json / APK checker
   lib/astro.ts, lib/targets.ts, lib/meteors.ts, lib/time.ts   astronomy, ranking, time-zone helpers
   state/AppContext.tsx                settings, location, weather, forecast, log, sync
-  tabs/                               Tonight · Events · Sky Map · Logbook · Progress
+  tabs/                               Tonight · Events · Sky Map · Planets · Logbook · Progress
   components/                         gauge, 14-night strip, hourly timeline, sky dome, banners…
   data/events.json, catalog.json (OpenNGC subset), stars.ts, meteorShowers.ts
 scripts/patch-android.mjs, scripts/make-ota.mjs
@@ -254,7 +262,7 @@ scripts/patch-android.mjs, scripts/make-ota.mjs
 
 **Red-light mode.**
 
-- The **Red** button switches every colour to deep red (`#000` background, `#120202` cards, `#4d0a0a` borders, `#ff3333` text), so the screen won't spoil your night vision.
+- The **Red** button switches every colour to deep red (`#000` background, `#0d0101` cards, `#3d0808` borders, `#ff3333` text), so the screen won't spoil your night vision.
 - The sky map, charts and banners switch too.
 - The setting is applied before the first frame is drawn, so the app never flashes white.
 
@@ -285,3 +293,4 @@ scripts/patch-android.mjs, scripts/make-ota.mjs
   >
   > THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - **Meteor showers:** the International Meteor Organization working list.
+- **Fonts:** [Inter](https://github.com/rsms/inter) by Rasmus Andersson and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1 (full texts in `public/licenses/`).
