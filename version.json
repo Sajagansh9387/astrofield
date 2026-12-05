@@ -1,0 +1,21 @@
+{
+  "app": "com.astrofield.companion",
+  "versionName": "1.0.0+9",
+  "buildNumber": 9,
+  "commit": "9ab7882f44c0",
+  "publishedAt": "2026-12-05T05:29:44.199Z",
+  "notes": "Mission-control redesign, landscape layouts, events to 2036, Planets tab",
+  "web": {
+    "bundleId": "build-9",
+    "url": "https://github.com/Sajagansh9387/astrofield/releases/download/build-9/bundle.zip",
+    "checksum": "100d74e6508a85aeaf61b791970130085db73f7983303c9e8620d5fea47a634a",
+    "minNativeVersionCode": 1,
+    "size": 386318
+  },
+  "apk": {
+    "versionCode": 9,
+    "versionName": "1.0.0+9",
+    "url": "https://github.com/Sajagansh9387/astrofield/releases/download/build-9/app-debug.apk",
+    "size": 6354936
+  }
+}
